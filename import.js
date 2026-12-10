@@ -105,6 +105,54 @@ const KI = {
       $('.sheet-body', m.root).innerHTML = body();
     };
   },
+  /* ---------- Export (Umkehrung von MAP, Format siehe IMPORT-FORMAT.md) ---------- */
+  rawEvents(ev, o) {
+    const gs = DB().games[ev.id], nr = id => App.player(id)?.number, nrs = ids => ids.map(nr).filter(n => n != null);
+    return (gs?.log || []).filter(l => (o.src === 'all' || (o.src === 'ki') === (l.source === 'ki')) && !(l.source === 'ki' && (l.conf ?? 1) < o.thr))
+      .map(l => {
+        const away = l.type === 'ga' || l.team === 'away';
+        const type = l.type === 'ga' ? 'goal' : l.type === 'soff' ? (l.res === 'blocked' ? 'shot_blocked' : 'shot_missed')
+          : Object.keys(this.MAP).find(k => this.MAP[k][0] === l.type);
+        const r = { half: l.half, clockSec: l.t, type, team: away ? 'away' : 'home' };
+        if (!away && l.p?.length) { r.player = nr(l.p[0]); if (l.p.length > 1) r.assists = nrs(l.p.slice(1)); }
+        const on = nrs([...(l.on || []), l.g].filter(Boolean)); if (on.length) r.onIce = on;
+        if (l.x != null) { r.x = l.x; r.y = l.y; }
+        if (l.source === 'ki') r.confidence = l.conf ?? 1;
+        if (l.note) r.note = l.note;
+        r.source = l.source || 'live';
+        return r;
+      }).filter(r => r.type);
+  },
+  exportText(ev, o) {
+    const evs = this.rawEvents(ev, o);
+    if (o.fmt === 'csv') {
+      const q = v => /[",;\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+      return [this.CSV_COLS.join(','), ...evs.map(r => this.CSV_COLS.map(c => q(Array.isArray(r[c]) ? r[c].join('|') : String(r[c] ?? ''))).join(','))].join('\n') + '\n';
+    }
+    const v = (ev.videos || []).find(x => !App.isHl(x)), out = { format: 'gekkos-events', version: 1,
+      game: { date: ev.date, opponent: ev.title.replace(/^.*?\bvs\.?\s*/i, ''), eventId: ev.id } };
+    if (v) out.video = Object.assign({ url: v.url }, v.half ? { half: +v.half } : {}, { offsetSec: v.offsetSec || 0 });
+    out.events = evs;
+    return JSON.stringify(out, null, 2);
+  },
+  exportStart(ev) {
+    const o = { fmt: 'json', src: 'all', thr: 0 };
+    const m = App.modal('Ereignisse exportieren', `<p class="hint">${h(ev.title)} · ${App.fmtDate(ev.date)}</p>
+      ${App.field('Format', `<select data-k="fmt">${App.opts([['json', 'JSON'], ['csv', 'CSV']], 'json')}</select>`)}
+      ${App.field('Quelle', `<select data-k="src">${App.opts([['all', 'alle'], ['manual', 'manuell'], ['ki', 'KI']], 'all')}</select>`)}
+      ${App.field('KI nur ab Konfidenz', '<input type="number" data-k="thr" step="0.05" min="0" max="1" value="0">')}
+      <div class="row gap"><button class="btn primary grow" data-act="dl">Herunterladen</button><button class="btn grow" data-act="cp">Kopieren</button></div>
+      <div id="xfb"></div>`, (a, d, el) => {
+      const text = this.exportText(ev, o);
+      if (a === 'dl') {
+        App.download(`gekkos-ereignisse-${ev.date}.${o.fmt}`, text, o.fmt === 'csv' ? 'text/csv' : 'application/json'); App.toast('Heruntergeladen');
+      } else if (a === 'cp') {
+        const fb = () => { $('#xfb', m.root).innerHTML = '<p class="hint">Kopieren nicht möglich, Text hier markieren und kopieren:</p><textarea id="xta" rows="8" readonly style="width:100%"></textarea>'; const t = $('#xta', m.root); t.value = text; t.select(); };
+        try { navigator.clipboard.writeText(text).then(() => App.toast('Kopiert'), fb); } catch (e) { fb(); }
+      }
+    });
+    m.root.onchange = e => { const k = e.target.dataset.k; if (k) o[k] = k === 'thr' ? +e.target.value || 0 : e.target.value; };
+  },
   pick: (items, st) => items.filter(e => !(st.hi && e.conf < st.thr) && !(st.dups && e.dup)),
 
   commit(ev, items, video) {

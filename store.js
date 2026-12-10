@@ -2,7 +2,7 @@
    Alle Views lesen/schreiben über Store.db und rufen danach Store.save(). */
 const Store = (() => {
   const KEY = 'gekkos.data';
-  const VERSION = 3;
+  const VERSION = 4;
   let db = null;
 
   const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
@@ -112,6 +112,8 @@ const Store = (() => {
     d.events.forEach(e => { if (!Array.isArray(e.videos)) e.videos = []; });   // v2: Videos pro Termin
     // v3: Schussposition x,y (0..1, optional) und Quelle pro Ereignis ('live' | 'assistent' | 'ki')
     Object.values(d.games).forEach(gs => (gs.log || []).forEach(l => { if (!l.source) l.source = 'live'; }));
+    // v4: Video-Art kind ('spiel' | 'highlights'), fehlend = 'spiel'
+    d.events.forEach(e => e.videos.forEach(v => { if (!v.kind) v.kind = 'spiel'; }));
     d.version = VERSION;
     return d;
   }

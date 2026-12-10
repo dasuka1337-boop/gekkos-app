@@ -57,6 +57,7 @@ App.views.stats = {
       <option value="all">Saison (${games.length} Spiele)</option>${games.map(e => `<option value="${e.id}" ${which === e.id ? 'selected' : ''}>${App.fmtDate(e.date)} ${h(e.title)}</option>`).join('')}</select>
       <select data-chg="src" aria-label="Quelle" style="flex:0 0 auto;width:auto">${App.opts([['all', 'Quelle: alle'], ['manual', 'manuell'], ['ki', 'KI']], App.state.statSrc || 'all')}</select></div>
       <div class="tiles">${tile('Spiele', T.games)}${tile('Tore', T.g)}${tile('Gegentore', T.ga)}${tile('Schüsse', T.sh)}${tile('Gegn. Sch.', T.sha)}${tile('Sch%', shp)}${tile('Bully%', fop)}${tile('Ballverl.', T.to)}${tile('Ballgew.', T.tk)}${tile('Strafen', T.pen)}${tile('Paraden', T.sv)}</div>
+      ${which !== 'all' && App.isCoach() ? `<div class="row gap"><button class="btn grow" data-act="xport">Ereignisse exportieren</button></div>` : ''}
       ${App.shotmap.render(which, App.state.statSrc)}
       <h3 class="grp">Feldspieler</h3><div class="tablewrap"><table class="stats"><thead><tr>${th('nr', 'Nr', 'nr')}${th('name', 'Name', 'nm')}${this.COLS.map(([k, l]) => th(k, l)).join('')}</tr></thead>
       <tbody>${f.map(r => tr(r, this.COLS)).join('')}</tbody></table></div>
@@ -68,11 +69,12 @@ App.views.stats = {
   /* Ereignisliste des gewählten Spiels (mit ▶ zum Video) */
   log(which) {
     const ev = DB().events.find(e => e.id === which), gs = DB().games[which];
-    if (!ev || !gs || !ev.videos?.length) return '';
+    if (!ev || !gs || !ev.videos?.some(v => !App.isHl(v))) return '';
     return `<h3 class="grp">Ereignisse mit Video</h3><div class="log">${[...gs.log].map(l => App.views.live.logRow.call({ game: () => ev }, l, false)).join('')}</div>`;
   },
   click(act, ds) {
     if (act === 'play') { const ev = DB().events.find(e => e.id === App.state.statGame); return App.playLog(ev, DB().games[ev.id].log.find(l => l.id === ds.id)); }
+    if (act === 'xport') return KI.exportStart(DB().events.find(e => e.id === App.state.statGame));
     if (act === 'steam') { App.state.shotTeam = ds.v; return App.render(); }
     if (act !== 'sort') return;
     const s = App.state.sort || { k: 'pts', d: -1 };

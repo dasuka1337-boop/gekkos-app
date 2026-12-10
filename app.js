@@ -57,14 +57,15 @@ App.modal = (title, body, onClick) => {
 /* ---------- Videos (NAS-Links) ---------- */
 App.parseMmss = v => { const m = String(v).trim().match(/^(\d+):(\d{1,2})$/); return m ? +m[1] * 60 + +m[2] : (/^\d+$/.test(String(v).trim()) ? +v : 0); };
 // Video für einen Teil: exakter Treffer, sonst Video ohne Teil-Angabe (ganzes Spiel)
-App.videoFor = (ev, half) => (ev?.videos || []).find(v => v.half == half) || (ev?.videos || []).find(v => !v.half);
+App.isHl = v => v.kind === 'highlights';
+App.videoFor = (ev, half) => { const vs = (ev?.videos || []).filter(v => !App.isHl(v)); return vs.find(v => v.half == half) || vs.find(v => !v.half); };
 App.playBtn = (ev, l) => App.videoFor(ev, l.half) ? `<button class="play" data-act="play" data-id="${l.id}" aria-label="Video ab Ereignis abspielen">▶</button>` : '';
 /* Video-Modal; sec = Startzeit im Video. Coach kann den Spielbeginn (offsetSec) setzen. */
 App.playVideo = (ev, v, sec = 0) => {
   sec = Math.max(0, Math.floor(sec));
   const m = App.modal(v.label || 'Video', `<video controls playsinline preload="metadata" src="${h(v.url)}" style="width:100%;max-height:60vh;background:#000"></video>
     <p class="hint">Falls das Video hier nicht startet: <a href="${h(v.url)}#t=${sec}" target="_blank" rel="noopener">Im Browser öffnen / Herunterladen</a></p>
-    ${App.isCoach() ? '<button class="btn wide" data-act="setstart">Spielbeginn hier setzen</button>' : ''}`,
+    ${App.isCoach() && !App.isHl(v) ? '<button class="btn wide" data-act="setstart">Spielbeginn hier setzen</button>' : ''}`,
     act => {
       if (act !== 'setstart') return;
       v.offsetSec = Math.round($('video', m.root).currentTime); Store.save(); App.toast('Spielbeginn gesetzt: ' + App.mmss(v.offsetSec));
@@ -173,22 +174,26 @@ App.views.termine = {
       ${this.videos(e)}
       ${App.isCoach() ? `<div class="hint">Tippe auf einen Spieler, um den Status zu ändern.</div>` : ''}
       <div class="atts">${rows}</div>
-      ${App.isCoach() ? `<div class="row gap"><button class="btn grow" data-act="edit" data-id="${e.id}">Bearbeiten</button></div>` : ''}</div>`;
+      ${App.isCoach() ? `<div class="row gap"><button class="btn grow" data-act="edit" data-id="${e.id}">Bearbeiten</button>${e.type === 'game' ? `<button class="btn grow" data-act="xport" data-id="${e.id}">Ereignisse exportieren</button>` : ''}</div>` : ''}</div>`;
   },
   videos(e) {
     const vs = e.videos || [], coach = App.isCoach();
     if (!vs.length && !coach) return '';
-    return `<h3 class="grp">Videos</h3>${vs.map(v => `<div class="row gap vid"><span class="grow">${h(v.label || 'Video')}${v.half ? ` <small class="hint">(${v.half}. Teil)</small>` : ''}</span>
+    const row = v => `<div class="row gap vid"><span class="grow">${h(v.label || 'Video')}${v.half ? ` <small class="hint">(${v.half}. Teil)</small>` : ''}</span>
       <button class="btn" data-act="vplay" data-id="${e.id}" data-v="${v.id}">Ansehen</button>
-      ${coach ? `<button class="btn" data-act="vedit" data-id="${e.id}" data-v="${v.id}" aria-label="Video bearbeiten">✎</button>` : ''}</div>`).join('') || '<p class="hint">Noch keine Videos.</p>'}
+      ${coach ? `<button class="btn" data-act="vedit" data-id="${e.id}" data-v="${v.id}" aria-label="Video bearbeiten">✎</button>` : ''}</div>`;
+    const game = vs.filter(v => !App.isHl(v)), hl = vs.filter(App.isHl);
+    return `<h3 class="grp">Videos</h3>${game.map(row).join('') || (hl.length ? '' : '<p class="hint">Noch keine Videos.</p>')}
+      ${hl.length ? `<h3 class="grp">Highlights</h3>${hl.map(row).join('')}` : ''}
       ${coach ? `<button class="btn" data-act="vnew" data-id="${e.id}">+ Video</button>` : ''}`;
   },
   videoEdit(e, v) {
-    const isNew = !v; v = v || { label: '', url: '', half: '', offsetSec: 0 };
+    const isNew = !v; v = v || { label: '', url: '', half: '', offsetSec: 0, kind: 'spiel' };
     const m = App.modal(isNew ? 'Video hinzufügen' : 'Video bearbeiten', `<form id="f" autocomplete="off">
       ${field('Bezeichnung', `<input name="label" required value="${h(v.label)}" placeholder="z.B. 1. Drittel oder Ganzes Spiel">`)}
       ${field('Link (NAS-Freigabe, https)', `<input type="url" name="url" required value="${h(v.url)}" placeholder="https://...">`)}
-      <div class="row gap">${field('Teil (leer = ganzes Spiel)', `<input type="number" name="half" min="1" max="4" value="${v.half || ''}">`)}${field('Spielbeginn im Video (mm:ss)', `<input name="off" pattern="\\d+:\\d{1,2}|\\d+" value="${App.mmss(v.offsetSec || 0)}">`)}</div>
+      ${field('Art', `<select name="kind">${App.opts([['spiel', 'Spiel'], ['highlights', 'Highlights']], App.isHl(v) ? 'highlights' : 'spiel')}</select>`)}
+      <div class="row gap">${field('Teil (leer = ganzes Spiel)', `<input type="number" name="half" min="1" max="4" value="${v.half || ''}">`)}<span id="offw" class="grow" ${App.isHl(v) ? 'hidden' : ''}>${field('Spielbeginn im Video (mm:ss)', `<input name="off" pattern="\\d+:\\d{1,2}|\\d+" value="${App.mmss(v.offsetSec || 0)}">`)}</span></div>
       <div class="row gap"><button class="btn primary grow" type="submit">Speichern</button>
       ${isNew ? '' : '<button class="btn danger" type="button" data-act="vdel">Löschen</button>'}</div></form>`,
       (act, ds, el, close) => {
@@ -196,10 +201,11 @@ App.views.termine = {
         if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Wirklich löschen?'; return; }
         e.videos = e.videos.filter(x => x.id !== v.id); Store.save(); close(); App.render();
       });
+    $('[name=kind]', m.root).onchange = ev => { $('#offw', m.root).hidden = ev.target.value === 'highlights'; };
     $('#f', m.root).onsubmit = ev => {
-      ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target));
+      ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target)), hl = f.kind === 'highlights';
       if (isNew) { v = { id: Store.uid() }; (e.videos = e.videos || []).push(v); }
-      Object.assign(v, { label: f.label.trim(), url: f.url.trim(), half: f.half ? +f.half : undefined, offsetSec: App.parseMmss(f.off) });
+      Object.assign(v, { label: f.label.trim(), url: f.url.trim(), half: f.half ? +f.half : undefined, offsetSec: hl ? 0 : App.parseMmss(f.off), kind: hl ? 'highlights' : 'spiel' });
       Store.save(); m.close(); App.render();
     };
   },
@@ -211,6 +217,7 @@ App.views.termine = {
     else if (act === 'new') this.edit(null);
     else if (act === 'edit') this.edit(e);
     else if (act === 'vplay') App.playVideo(e, e.videos.find(x => x.id === ds.v), e.videos.find(x => x.id === ds.v).offsetSec || 0);
+    else if (act === 'xport') KI.exportStart(e);
     else if (act === 'vnew') this.videoEdit(e, null);
     else if (act === 'vedit') this.videoEdit(e, e.videos.find(x => x.id === ds.v));
     else if (act === 'rsvp') {

@@ -27,16 +27,20 @@ Dann `http://localhost:8000` im Browser öffnen. Der Service Worker braucht `loc
 
 ## Daten
 
-Alles liegt in `localStorage` (ein JSON-Objekt, Schlüssel `gekkos.data`, Schema-Version 3). Der Coach kann unter ⚙ die Daten als JSON exportieren und per Chat/Mail teilen; andere importieren die Datei (ersetzt die lokalen Daten). Beim ersten Start werden Demo-Daten erzeugt. Bei Änderungen an App-Dateien in `sw.js` die Konstante `CACHE` hochzählen, sonst bleibt die alte Version im Cache.
+Alles liegt in `localStorage` (ein JSON-Objekt, Schlüssel `gekkos.data`, Schema-Version 4). Der Coach kann unter ⚙ die Daten als JSON exportieren und per Chat/Mail teilen; andere importieren die Datei (ersetzt die lokalen Daten). Beim ersten Start werden Demo-Daten erzeugt. Bei Änderungen an App-Dateien in `sw.js` die Konstante `CACHE` hochzählen, sonst bleibt die alte Version im Cache.
 
 ## KI-Analyse importieren
 
 Unter ⚙ «KI-Analyse importieren» lassen sich Ereignisse aus der lokalen Videoanalyse (JSON oder CSV) einem Spiel hinzufügen, mit Vorschau, Konfidenz-Schwelle und Duplikat-Erkennung. Format und Typ-Mapping: `IMPORT-FORMAT.md`, Testdatei: `samples/ki-beispiel.json` (Datum 2026-12-03, passt nur am Tag der Demo-Daten; sonst Spiel in der Vorschau wählen).
 
+## Ereignisse exportieren
+
+Coach: im Spiel-Termin oder in der Statistik (einzelnes Spiel) «Ereignisse exportieren» (JSON/CSV, Filter Quelle und Konfidenz, Herunterladen oder Kopieren). Gleiches Format wie der Import (`IMPORT-FORMAT.md`), gedacht für den Highlights-Befehl des lokalen Video-Tools.
+
 ## Videos vom NAS
 
 1. Auf dem NAS einen Freigabelink erstellen. Synology: File Station, Rechtsklick auf die Videodatei, «Freigeben», Link kopieren (ohne Passwort oder mit). QNAP: File Station, Datei wählen, «Teilen».
-2. In der App (als Coach): Termin öffnen, «+ Video», Bezeichnung (z.B. «1. Drittel»), Link, Teil und Spielbeginn eintragen.
+2. Videos haben die Art «Spiel» oder «Highlights» (eigene Gruppe, ohne Spielbeginn, nie für ▶). In der App (als Coach): Termin öffnen, «+ Video», Bezeichnung (z.B. «1. Drittel»), Link, Teil und Spielbeginn eintragen.
 3. Spielbeginn setzen: «Ansehen» öffnen, Video bis zum Anpfiff des Teils laufen lassen und «Spielbeginn hier setzen» drücken. Danach springt jedes ▶ im Live-Log und in der Statistik (pro Spiel) 5 Sekunden vor das Ereignis.
 
 Hinweise:

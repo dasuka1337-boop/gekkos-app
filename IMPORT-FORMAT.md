@@ -75,3 +75,14 @@ Listen (`assists`, `onIce`) werden mit `|` getrennt. Die CSV enthält keine Spie
 2. «nur hohe Konfidenz» lässt alle Ereignisse unter der Schwelle weg.
 3. **Duplikate:** ein bereits vorhandenes Ereignis gleichen Typs im selben Teil innerhalb von ±3 s. Sie werden standardmässig übersprungen.
 4. Importierte Ereignisse erhalten `source: "ki"`, sind im Log mit «KI» markiert und in der Statistik über «Quelle» filterbar. Ist `video.url` angegeben, wird das Video dem Termin hinzugefügt.
+
+## Export aus der App
+
+Der Coach kann die Ereignisse eines Spiels im selben Format exportieren: im Termin (Spiel) oder in der Statistik (einzelnes Spiel) über «Ereignisse exportieren». Optionen: Format JSON oder CSV (Spalten wie oben), Quelle (alle / manuell / KI), «KI nur ab Konfidenz». Ausgabe als Download oder in die Zwischenablage.
+
+- App-Typen werden zurückgemappt (Gegentor = `goal` mit `team: "away"`); `clockSec` ist die Spieluhr, `confidence` steht nur bei KI-Ereignissen, zusätzlich `source` (`live`, `assistent`, `ki`; ignoriert der Import).
+- Das JSON enthält `game` (Datum, Gegner, `eventId`) und `video` (URL, Teil, Offset des ersten Spiel-Videos, nicht der Highlights).
+- Ein Re-Import der exportierten Datei ergibt nur Duplikate.
+- Gedacht als Eingabe für den Highlights-Befehl des lokalen Video-Tools (Ereigniszeiten, Spieler und Tore pro Spiel).
+
+Videos haben die Art «Spiel» oder «Highlights». Highlights werden separat aufgelistet, haben keinen Spielbeginn-Offset und werden nicht für ▶ im Log verwendet.
