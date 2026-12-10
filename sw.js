@@ -1,6 +1,6 @@
 /* Service Worker: Cache-first für alle App-Dateien. Bei Änderungen CACHE hochzählen. */
-const CACHE = 'gekkos-v2';
-const FILES = ['./', 'index.html', 'app.css', 'store.js', 'app.js', 'live.js', 'stats.js', 'training.js',
+const CACHE = 'gekkos-v3';
+const FILES = ['./', 'index.html', 'app.css', 'store.js', 'app.js', 'live.js', 'stats.js', 'training.js', 'rink.js', 'import.js',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

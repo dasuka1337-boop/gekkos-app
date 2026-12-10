@@ -21,12 +21,17 @@ Dann `http://localhost:8000` im Browser öffnen. Der Service Worker braucht `loc
 - **⚙ (oben rechts):** Rolle («Ich bin» Coach oder Spieler), Länge der Spielteile, Export/Import/Reset.
 - **Termine:** Karte antippen für Details. Spieler sagen zu/ab (mit Grund). Coach legt Termine an, bearbeitet sie und kann Status einzelner Spieler durch Antippen ändern.
 - **Live:** Spiel wählen, Linie (4 Feldspieler + Goalie) setzen, Uhr starten, Ereignisse antippen. Bei «Tor»: Schütze, dann bis zu 2 Assists. Jedes Ereignis speichert Spielzeit und Echtzeit (ISO) fürs Video. «CSV-Export» liefert `game, half, game_clock, wall_time, type, players` (erste Nummer = Schütze/Hauptspieler).
-- **Stats:** Spaltenköpfe antippen zum Sortieren; oben Saison oder einzelnes Spiel wählen. Schussquote = Tore/Schüsse, Fangquote = Paraden/(Paraden + Gegentore), +/- zählt die Feldspieler der Linie bei Toren/Gegentoren.
+- **Live, Assistent:** Umschalter «Assistent» oben im Live-Tab für eine zweite Person. Position auf dem Rink antippen, Ergebnis (Tor, aufs Tor, daneben, geblockt) und Team wählen, bei Gekkos optional die Schützennummer. Das Ereignis wird wie ein normales Log-Ereignis gespeichert (plus `x`, `y`, `source: "assistent"`). «⇄ Richtung» dreht die Angriffsrichtung des aktuellen Teils (Standard: 1. Teil nach rechts, 2. nach links). Der Assistent hat eine eigene Uhr (Start/Pause), die man mit dem Spiel abgleicht.
+- **Stats:** Schusskarte (Saison oder Spiel, Filter Gekkos/Gegner/Spieler) mit Zonen-Tabelle (Slot, Halbfeld, Distanz); «Quelle» filtert alle Stats auf manuell oder KI. Spaltenköpfe antippen zum Sortieren; oben Saison oder einzelnes Spiel wählen. Schussquote = Tore/Schüsse, Fangquote = Paraden/(Paraden + Gegentore), +/- zählt die Feldspieler der Linie bei Toren/Gegentoren.
 - **Training:** Übungsbibliothek und Plan pro Training (Reihenfolge, Gesamtdauer, Endzeit).
 
 ## Daten
 
-Alles liegt in `localStorage` (ein JSON-Objekt, Schlüssel `gekkos.data`, Schema-Version 2). Der Coach kann unter ⚙ die Daten als JSON exportieren und per Chat/Mail teilen; andere importieren die Datei (ersetzt die lokalen Daten). Beim ersten Start werden Demo-Daten erzeugt. Bei Änderungen an App-Dateien in `sw.js` die Konstante `CACHE` hochzählen, sonst bleibt die alte Version im Cache.
+Alles liegt in `localStorage` (ein JSON-Objekt, Schlüssel `gekkos.data`, Schema-Version 3). Der Coach kann unter ⚙ die Daten als JSON exportieren und per Chat/Mail teilen; andere importieren die Datei (ersetzt die lokalen Daten). Beim ersten Start werden Demo-Daten erzeugt. Bei Änderungen an App-Dateien in `sw.js` die Konstante `CACHE` hochzählen, sonst bleibt die alte Version im Cache.
+
+## KI-Analyse importieren
+
+Unter ⚙ «KI-Analyse importieren» lassen sich Ereignisse aus der lokalen Videoanalyse (JSON oder CSV) einem Spiel hinzufügen, mit Vorschau, Konfidenz-Schwelle und Duplikat-Erkennung. Format und Typ-Mapping: `IMPORT-FORMAT.md`, Testdatei: `samples/ki-beispiel.json` (Datum 2026-12-03, passt nur am Tag der Demo-Daten; sonst Spiel in der Vorschau wählen).
 
 ## Videos vom NAS
 

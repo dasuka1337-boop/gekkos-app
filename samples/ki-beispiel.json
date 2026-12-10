@@ -1,0 +1,27 @@
+{
+ "format": "gekkos-events", "version": 1,
+ "game": {"date": "2026-12-03", "opponent": "Basel Bulldogs"},
+ "video": {"half": 1, "offsetSec": 12.5},
+ "events": [
+  {"half": 1, "clockSec": 35.2, "type": "faceoff_won", "team": "home", "player": 9, "onIce": [7, 9, 3, 4, 1], "confidence": 0.95, "note": ""},
+  {"half": 1, "clockSec": 88.0, "type": "shot_on_goal", "team": "home", "player": 7, "onIce": [7, 9, 3, 4, 1], "x": 0.84, "y": 0.42, "confidence": 0.91, "note": ""},
+  {"half": 1, "clockSec": 141.5, "type": "shot_blocked", "team": "home", "player": 3, "onIce": [7, 9, 3, 4, 1], "x": 0.66, "y": 0.7, "confidence": 0.72, "note": ""},
+  {"half": 1, "clockSec": 203.0, "type": "goal", "team": "home", "player": 9, "assists": [7], "onIce": [7, 9, 3, 4, 1], "x": 0.9, "y": 0.5, "confidence": 0.93, "note": ""},
+  {"half": 1, "clockSec": 260.4, "type": "turnover", "team": "home", "player": 4, "onIce": [7, 9, 3, 4, 1], "confidence": 0.8, "note": ""},
+  {"half": 1, "clockSec": 311.0, "type": "shot_on_goal", "team": "away", "onIce": [7, 9, 3, 4, 1], "x": 0.88, "y": 0.55, "confidence": 0.85, "note": ""},
+  {"half": 1, "clockSec": 354.0, "type": "shot_missed", "team": "home", "player": 11, "onIce": [11, 13, 5, 6, 1], "x": 0.7, "y": 0.2, "confidence": 0.55, "note": "Spieler unsicher"},
+  {"half": 1, "clockSec": 402.3, "type": "takeaway", "team": "home", "player": 13, "onIce": [11, 13, 5, 6, 1], "confidence": 0.77, "note": ""},
+  {"half": 1, "clockSec": 478.9, "type": "goal", "team": "away", "onIce": [11, 13, 5, 6, 1], "x": 0.91, "y": 0.38, "confidence": 0.88, "note": ""},
+  {"half": 1, "clockSec": 540.0, "type": "save", "team": "home", "onIce": [11, 13, 5, 6, 1], "confidence": 0.82, "note": ""},
+  {"half": 1, "clockSec": 615.0, "type": "faceoff_lost", "team": "home", "player": 17, "onIce": [17, 19, 8, 14, 30], "confidence": 0.9, "note": ""},
+  {"half": 1, "clockSec": 702.6, "type": "goal", "team": "home", "player": 17, "assists": [19, 8], "onIce": [17, 19, 8, 14, 30], "x": 0.87, "y": 0.46, "confidence": 0.96, "note": ""},
+  {"half": 1, "clockSec": 801.0, "type": "penalty", "team": "home", "player": 14, "onIce": [17, 19, 8, 14, 30], "confidence": 0.6, "note": "2 Min"},
+  {"half": 1, "videoSec": 1024.5, "type": "shot_on_goal", "team": "home", "player": 19, "onIce": [17, 19, 8, 14, 30], "x": 0.79, "y": 0.62, "confidence": 0.5, "note": "nur Videozeit"},
+  {"half": 2, "clockSec": 95.0, "type": "shot_on_goal", "team": "home", "player": 22, "onIce": [7, 9, 3, 4, 1], "x": 0.81, "y": 0.33, "confidence": 0.9, "note": ""},
+  {"half": 2, "clockSec": 160.0, "type": "shot_missed", "team": "away", "onIce": [7, 9, 3, 4, 1], "x": 0.75, "y": 0.8, "confidence": 0.7, "note": ""},
+  {"half": 2, "clockSec": 222.8, "type": "goal", "team": "home", "player": 27, "assists": [22], "onIce": [11, 13, 5, 6, 1], "x": 0.9, "y": 0.51, "confidence": 0.92, "note": ""},
+  {"half": 2, "clockSec": 301.0, "type": "turnover", "team": "home", "player": 5, "onIce": [11, 13, 5, 6, 1], "confidence": 0.45, "note": ""},
+  {"half": 2, "clockSec": 377.4, "type": "goal", "team": "away", "onIce": [11, 13, 5, 6, 1], "x": 0.95, "y": 0.5, "confidence": 0.9, "note": ""},
+  {"half": 2, "clockSec": 455.0, "type": "shot_on_goal", "team": "home", "player": 7, "onIce": [17, 19, 8, 14, 30], "x": 0.68, "y": 0.45, "confidence": 0.84, "note": ""}
+ ]
+}

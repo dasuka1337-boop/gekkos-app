@@ -8,12 +8,12 @@ App.views.stats = {
 
   /* Liefert {players: {id: zeile}, team: {...}} für eine Spiel-ID oder 'all' */
   aggregate(which) {
-    const db = DB(), P = {}, T = { games: 0, g: 0, ga: 0, sh: 0, sog: 0, fow: 0, fol: 0, to: 0, tk: 0, pen: 0, sv: 0 };
+    const db = DB(), P = {}, T = { games: 0, g: 0, ga: 0, sh: 0, sog: 0, fow: 0, fol: 0, to: 0, tk: 0, pen: 0, sv: 0, sha: 0 };
     const row = id => P[id] = P[id] || { gp: new Set(), g: 0, a: 0, sh: 0, sog: 0, pm: 0, fow: 0, fol: 0, to: 0, tk: 0, pen: 0, sv: 0, ga: 0 };
     Object.entries(db.games).forEach(([gid, gs]) => {
       if (!gs.log.length || (which !== 'all' && which !== gid)) return;
       T.games++;
-      gs.log.forEach(l => {
+      gs.log.filter(l => App.srcOk(l, App.state.statSrc)).forEach(l => {
         [...l.on, ...l.p, l.g].filter(Boolean).forEach(id => row(id).gp.add(gid));
         const p0 = l.p[0] && row(l.p[0]);
         switch (l.type) {
@@ -23,8 +23,8 @@ App.views.stats = {
             l.p.slice(1).forEach(id => row(id).a++);
             l.on.forEach(id => row(id).pm++); break;
           case 'ga': T.ga++; l.on.forEach(id => row(id).pm--); if (l.g) row(l.g).ga++; break;
-          case 'sot': T.sh++; T.sog++; if (p0) { p0.sh++; p0.sog++; } break;
-          case 'soff': T.sh++; if (p0) p0.sh++; break;
+          case 'sot': if (l.team === 'away') { T.sha++; break; } T.sh++; T.sog++; if (p0) { p0.sh++; p0.sog++; } break;
+          case 'soff': if (l.team === 'away') { T.sha++; break; } T.sh++; if (p0) p0.sh++; break;
           case 'save': T.sv++; if (l.g) row(l.g).sv++; break;
           default: if (T[l.type] !== undefined) { T[l.type]++; if (p0) p0[l.type]++; }
         }
@@ -54,8 +54,10 @@ App.views.stats = {
     const shp = T.sh ? Math.round(100 * T.g / T.sh) + '%' : '–', fop = T.fow + T.fol ? Math.round(100 * T.fow / (T.fow + T.fol)) + '%' : '–';
     const tile = (l, v) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
     return `<div class="toolbar"><select data-chg="game" aria-label="Zeitraum">
-      <option value="all">Saison (${games.length} Spiele)</option>${games.map(e => `<option value="${e.id}" ${which === e.id ? 'selected' : ''}>${App.fmtDate(e.date)} ${h(e.title)}</option>`).join('')}</select></div>
-      <div class="tiles">${tile('Spiele', T.games)}${tile('Tore', T.g)}${tile('Gegentore', T.ga)}${tile('Schüsse', T.sh)}${tile('Sch%', shp)}${tile('Bully%', fop)}${tile('Ballverl.', T.to)}${tile('Ballgew.', T.tk)}${tile('Strafen', T.pen)}${tile('Paraden', T.sv)}</div>
+      <option value="all">Saison (${games.length} Spiele)</option>${games.map(e => `<option value="${e.id}" ${which === e.id ? 'selected' : ''}>${App.fmtDate(e.date)} ${h(e.title)}</option>`).join('')}</select>
+      <select data-chg="src" aria-label="Quelle" style="flex:0 0 auto;width:auto">${App.opts([['all', 'Quelle: alle'], ['manual', 'manuell'], ['ki', 'KI']], App.state.statSrc || 'all')}</select></div>
+      <div class="tiles">${tile('Spiele', T.games)}${tile('Tore', T.g)}${tile('Gegentore', T.ga)}${tile('Schüsse', T.sh)}${tile('Gegn. Sch.', T.sha)}${tile('Sch%', shp)}${tile('Bully%', fop)}${tile('Ballverl.', T.to)}${tile('Ballgew.', T.tk)}${tile('Strafen', T.pen)}${tile('Paraden', T.sv)}</div>
+      ${App.shotmap.render(which, App.state.statSrc)}
       <h3 class="grp">Feldspieler</h3><div class="tablewrap"><table class="stats"><thead><tr>${th('nr', 'Nr', 'nr')}${th('name', 'Name', 'nm')}${this.COLS.map(([k, l]) => th(k, l)).join('')}</tr></thead>
       <tbody>${f.map(r => tr(r, this.COLS)).join('')}</tbody></table></div>
       <h3 class="grp">Goalies</h3><div class="tablewrap"><table class="stats"><thead><tr><th class="nr">Nr</th><th class="nm">Name</th>${this.GCOLS.map(([k, l]) => `<th>${l}</th>`).join('')}</tr></thead>
@@ -71,10 +73,16 @@ App.views.stats = {
   },
   click(act, ds) {
     if (act === 'play') { const ev = DB().events.find(e => e.id === App.state.statGame); return App.playLog(ev, DB().games[ev.id].log.find(l => l.id === ds.id)); }
+    if (act === 'steam') { App.state.shotTeam = ds.v; return App.render(); }
     if (act !== 'sort') return;
     const s = App.state.sort || { k: 'pts', d: -1 };
     App.state.sort = { k: ds.k, d: s.k === ds.k ? -s.d : (ds.k === 'name' || ds.k === 'nr' ? 1 : -1) };
     App.render();
   },
-  change(name, ds, el) { if (name === 'game') { App.state.statGame = el.value; App.render(); } }
+  change(name, ds, el) {
+    if (name === 'game') App.state.statGame = el.value;
+    else if (name === 'src') App.state.statSrc = el.value;
+    else if (name === 'splayer') App.state.shotPlayer = el.value;
+    App.render();
+  }
 };

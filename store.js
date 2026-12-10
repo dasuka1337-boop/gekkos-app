@@ -2,7 +2,7 @@
    Alle Views lesen/schreiben über Store.db und rufen danach Store.save(). */
 const Store = (() => {
   const KEY = 'gekkos.data';
-  const VERSION = 2;
+  const VERSION = 3;
   let db = null;
 
   const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
@@ -48,6 +48,7 @@ const Store = (() => {
     const times = [];
     for (let i = 0; i < 46; i++) times.push(Math.floor(r() * 2400));
     times.sort((a, b) => a - b);
+    const r2 = rng(seed * 3 + 1);   // eigener Generator, damit die Demo-Ereignisse stabil bleiben
     for (const T of times) {
       const half = T < 1200 ? 1 : 2, t = T % 1200;
       const on = lines[Math.floor(T / 240) % 4];
@@ -59,7 +60,11 @@ const Store = (() => {
         const s = pick(); p = [s];
         for (let k = 0; k < 2; k++) { const a = pick(); if (r() < .6 && !p.includes(a)) p.push(a); }
       } else if (!['ga', 'save'].includes(type)) p = [pick()];
-      log.push({ id: uid(), half, t, wall: new Date(start + (T + (half - 1) * 600) * 1000).toISOString(), type, p, on, g });
+      const e = { id: uid(), half, t, wall: new Date(start + (T + (half - 1) * 600) * 1000).toISOString(), type, p, on, g, source: 'live' };
+      if (['goal', 'ga', 'sot', 'soff'].includes(type) && r2() < .7) {   // Schusspositionen (x=1: Tor, auf das geschossen wird)
+        e.x = Math.round((.55 + r2() * .42) * 1000) / 1000; e.y = Math.round((.12 + r2() * .76) * 1000) / 1000; e.source = 'assistent';
+      }
+      log.push(e);
     }
     return log;
   }
@@ -105,6 +110,8 @@ const Store = (() => {
     d.exercises = d.exercises || [];
     d.games = d.games || {};
     d.events.forEach(e => { if (!Array.isArray(e.videos)) e.videos = []; });   // v2: Videos pro Termin
+    // v3: Schussposition x,y (0..1, optional) und Quelle pro Ereignis ('live' | 'assistent' | 'ki')
+    Object.values(d.games).forEach(gs => (gs.log || []).forEach(l => { if (!l.source) l.source = 'live'; }));
     d.version = VERSION;
     return d;
   }

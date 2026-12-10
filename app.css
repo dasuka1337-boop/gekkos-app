@@ -114,3 +114,12 @@ table.stats { border-collapse: collapse; width: 100%; font-size: .9rem; font-var
 .logline .logrow { border-bottom: 0; flex: 1; }
 .play { border: 0; background: var(--green2); color: #fff; border-radius: 8px; min-width: 44px; min-height: 40px; margin-left: 6px; font-size: 16px; }
 .vid { align-items: center; margin: 6px 0; }
+
+/* Assistent, Schusskarte, KI */
+.rink { display: block; width: 100%; height: auto; margin: 8px 0; border-radius: 12px; touch-action: manipulation; cursor: crosshair; }
+.modeseg { margin-bottom: 12px; } .modeseg button { flex: 1; }
+.seg.wide2 { margin-bottom: 12px; } .seg.wide2 button { flex: 1; }
+.ki { font-size: .65rem; font-weight: 800; padding: 1px 6px; border-radius: 99px; background: var(--lime); color: #222; }
+.pin { color: var(--muted); font-size: .8rem; }
+.kirow { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.stats .zn { text-align: left; white-space: normal; }

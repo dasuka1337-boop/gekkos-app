@@ -25,15 +25,17 @@ App.views.live = {
       DB().settings.liveGame = next.id;
     }
     const ev = this.game(), gs = this.gs(ev.id), coach = App.isCoach(), [sf, sa] = this.score(gs), s = DB().settings;
+    const assist = App.state.liveMode === 'assist';
+    const seg = `<div class="seg modeseg"><button class="${assist ? '' : 'on'}" data-act="mode" data-v="live">Live-Tagging</button><button class="${assist ? 'on' : ''}" data-act="mode" data-v="assist">Assistent</button></div>`;
     const goalie = gs.goalie ? App.pnum(gs.goalie) : '–';
-    return `<div class="panel">
+    return `${seg}<div class="panel">
       <select data-chg="game" aria-label="Spiel wählen">${games.map(g => `<option value="${g.id}" ${g.id === ev.id ? 'selected' : ''}>${App.fmtDate(g.date)} ${h(g.title)}</option>`).join('')}</select>
       <div class="score"><span>${h(s.team)}</span><b>${sf} : ${sa}</b><span>Gegner</span></div>
       <div class="clock-wrap"><div class="half" id="half"></div><div class="clock" id="clock">00:00</div></div>
-      ${coach ? `<div class="row gap"><button class="btn primary grow" id="runbtn" data-act="run"></button>
+      ${coach || assist ? `<div class="row gap"><button class="btn primary grow" id="runbtn" data-act="run"></button>
         <button class="btn" data-act="nexthalf">Nächster Teil</button><button class="btn" data-act="setclock" aria-label="Uhr stellen">⏱</button></div>` : ''}
     </div>
-    ${coach ? `<div class="panel line" data-act="line" role="button" tabindex="0"><div><small>Auf dem Feld</small>
+    ${assist ? App.assist.body(gs) : coach ? `<div class="panel line" data-act="line" role="button" tabindex="0"><div><small>Auf dem Feld</small>
       <div class="chips">${gs.line.length ? gs.line.map(id => `<span class="chip">${App.player(id)?.number ?? '?'}</span>`).join('') : '<span class="warn">Linie wählen</span>'}</div></div>
       <div><small>Goalie</small><div class="chips"><span class="chip g">${goalie.replace('#', '')}</span></div></div><span class="edit">✎</span></div>
     <div class="evgrid">${Object.entries(App.EVT).map(([k, [l, c]]) => `<button class="ev ${c}" data-act="evt" data-t="${k}">${l}</button>`).join('')}</div>
@@ -43,15 +45,16 @@ App.views.live = {
   },
   logRow(l, coach) {
     const [label, c] = App.EVT[l.type] || [l.type, 'n'];
-    const pl = l.p.map(App.pnum).join(' ');
+    const pl = l.p.map(App.pnum).join(' ') + (App.shotTeam(l) === 'away' && l.type !== 'ga' ? ' (Gegner)' : '');
     return `<div class="logline"><${coach ? 'button' : 'div'} class="logrow" ${coach ? `data-act="editlog" data-id="${l.id}"` : ''}>
-      <span class="t">${l.half}. ${App.mmss(l.t)}</span><span class="tag ${c}">${label}</span><span class="grow">${pl}</span></${coach ? 'button' : 'div'}>${App.playBtn(this.game(), l)}</div>`;
+      <span class="t">${l.half}. ${App.mmss(l.t)}</span><span class="tag ${c}">${label}</span>${l.source === 'ki' ? '<span class="ki" title="KI-Analyse">KI</span>' : ''}${l.x != null ? '<span class="pin" title="mit Position">⌖</span>' : ''}<span class="grow">${pl}</span></${coach ? 'button' : 'div'}>${App.playBtn(this.game(), l)}</div>`;
   },
 
   /* Uhr: nur die Anzeige wird per Intervall aktualisiert */
   mount() {
     clearInterval(this._iv);
     this.tick();
+    if (App.state.liveMode === 'assist') App.assist.mount();
     this._iv = setInterval(() => { if (App.tab !== 'live') return clearInterval(this._iv); this.tick(); }, 250);
   },
   tick() {
@@ -67,6 +70,8 @@ App.views.live = {
   click(act, ds) {
     const ev = this.game(), gs = ev && this.gs(ev.id); if (!gs) return;
     const save = () => { Store.save(); App.render(); };
+    if (act === 'mode') { App.state.liveMode = ds.v; return App.render(); }
+    if (App.assist.click(act, gs)) return;
     if (act === 'run') {
       if (gs.startedAt) { gs.acc += Date.now() - gs.startedAt; gs.startedAt = null; } else gs.startedAt = Date.now();
       Store.save(); this.tick();

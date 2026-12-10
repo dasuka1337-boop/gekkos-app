@@ -44,7 +44,7 @@ App.modal = (title, body, onClick) => {
     <div class="sheet-head"><h2>${h(title)}</h2><button class="icon-btn" data-act="close" aria-label="Schliessen">✕</button></div>
     <div class="sheet-body">${body}</div></div>`;
   root.hidden = false;
-  const close = () => { root.hidden = true; root.innerHTML = ''; root.onclick = null; };
+  const close = () => { root.hidden = true; root.innerHTML = ''; root.onclick = null; root.onchange = null; };
   root.onclick = e => {
     if (e.target === root) return close();
     const el = e.target.closest('[data-act]'); if (!el) return;
@@ -284,6 +284,9 @@ App.views.settings = {
       <div class="row gap wrap"><button class="btn" data-act="export">Export (JSON)</button>
       <label class="btn">Import (JSON)<input type="file" accept="application/json,.json" data-chg="import" hidden></label>
       <button class="btn danger" data-act="reset">Zurücksetzen (Demo-Daten)</button></div></div>
+    <div class="panel"><h3>KI-Analyse</h3>
+      <p class="hint">Ereignisse aus der lokalen Video-Analyse (JSON oder CSV, Format siehe IMPORT-FORMAT.md) einem Spiel hinzufügen.</p>
+      <label class="btn">KI-Analyse importieren<input type="file" accept=".json,.csv,application/json,text/csv" data-chg="kiimport" hidden></label></div>
     <p class="hint center">Gekkos Team · Version 1 · Schema ${DB().version}</p>`;
   },
   click(act) {
@@ -295,6 +298,7 @@ App.views.settings = {
     const s = DB().settings;
     if (name === 'role') { s.role = el.value; Store.save(); App.render(); }
     else if (name === 'halves' || name === 'halfMin') { s[name] = Math.max(1, +el.value || 1); Store.save(); App.toast('Gespeichert'); }
+    else if (name === 'kiimport') { const f = el.files[0]; if (f) f.text().then(t => KI.start(t, f.name)); el.value = ''; }
     else if (name === 'import') {
       const f = el.files[0]; if (!f) return;
       const rd = new FileReader();
