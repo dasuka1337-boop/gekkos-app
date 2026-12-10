@@ -2,7 +2,7 @@
    Alle Views lesen/schreiben über Store.db und rufen danach Store.save(). */
 const Store = (() => {
   const KEY = 'gekkos.data';
-  const VERSION = 1;
+  const VERSION = 2;
   let db = null;
 
   const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
@@ -68,7 +68,7 @@ const Store = (() => {
     const players = NAMES.map(([name, number, pos, shoots]) => ({ id: uid(), name, number, pos, shoots }));
     const goalies = players.filter(p => p.pos === 'G').map(p => p.id);
     const exercises = EXERCISES.map(([name, cat, min, desc]) => ({ id: uid(), name, cat, min, desc }));
-    const mk = (type, off, time, place, title) => ({ id: uid(), type, date: addDays(off), time, place, title, rsvp: {}, plan: [] });
+    const mk = (type, off, time, place, title) => ({ id: uid(), type, date: addDays(off), time, place, title, rsvp: {}, plan: [], videos: [] });
     const events = [
       mk('game', -21, '19:00', 'Rollsporthalle Zürich', 'Heimspiel vs. Bern Bears'),
       mk('game', -14, '17:30', 'Inline-Arena Thun', 'Auswärts vs. Thun Tigers'),
@@ -88,6 +88,8 @@ const Store = (() => {
       if (x < .55) e.rsvp[p.id] = { s: 'yes', reason: '' };
       else if (x < .7) e.rsvp[p.id] = { s: 'no', reason: x < .62 ? 'Arbeit' : 'Verletzt' };
     }));
+    // Demo-Video (öffentliches Beispiel-MP4) beim letzten vergangenen Spiel
+    events[2].videos.push({ id: uid(), label: '1. Drittel (Demo)', url: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4', half: 1, offsetSec: 3 });
     const games = {};
     events.filter(e => e.type === 'game' && e.date < addDays(0)).forEach((e, i) => {
       games[e.id] = { half: 2, acc: 0, startedAt: null, line: [], goalie: goalies[0], log: demoLog(players, e.date, goalies, 7 + i * 5) };
@@ -102,6 +104,7 @@ const Store = (() => {
     d.settings = Object.assign({ role: 'coach', halves: 2, halfMin: 20, liveGame: null, team: 'Gekkos' }, d.settings);
     d.exercises = d.exercises || [];
     d.games = d.games || {};
+    d.events.forEach(e => { if (!Array.isArray(e.videos)) e.videos = []; });   // v2: Videos pro Termin
     d.version = VERSION;
     return d;
   }

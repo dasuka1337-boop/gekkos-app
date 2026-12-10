@@ -44,8 +44,8 @@ App.views.live = {
   logRow(l, coach) {
     const [label, c] = App.EVT[l.type] || [l.type, 'n'];
     const pl = l.p.map(App.pnum).join(' ');
-    return `<${coach ? 'button' : 'div'} class="logrow" ${coach ? `data-act="editlog" data-id="${l.id}"` : ''}>
-      <span class="t">${l.half}. ${App.mmss(l.t)}</span><span class="tag ${c}">${label}</span><span class="grow">${pl}</span></${coach ? 'button' : 'div'}>`;
+    return `<div class="logline"><${coach ? 'button' : 'div'} class="logrow" ${coach ? `data-act="editlog" data-id="${l.id}"` : ''}>
+      <span class="t">${l.half}. ${App.mmss(l.t)}</span><span class="tag ${c}">${label}</span><span class="grow">${pl}</span></${coach ? 'button' : 'div'}>${App.playBtn(this.game(), l)}</div>`;
   },
 
   /* Uhr: nur die Anzeige wird per Intervall aktualisiert */
@@ -81,6 +81,7 @@ App.views.live = {
     else if (act === 'evt') this.start(gs, ds.t);
     else if (act === 'undo') { if (gs.log.pop()) { App.toast('Letztes Ereignis entfernt'); save(); } }
     else if (act === 'csv') this.csv(ev, gs);
+    else if (act === 'play') App.playLog(ev, gs.log.find(l => l.id === ds.id));
     else if (act === 'editlog') this.editLog(gs, gs.log.find(l => l.id === ds.id));
   },
   change(name, ds, el) { if (name === 'game') { DB().settings.liveGame = el.value; Store.save(); App.render(); } },

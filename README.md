@@ -26,7 +26,18 @@ Dann `http://localhost:8000` im Browser öffnen. Der Service Worker braucht `loc
 
 ## Daten
 
-Alles liegt in `localStorage` (ein JSON-Objekt, Schlüssel `gekkos.data`, Schema-Version 1). Der Coach kann unter ⚙ die Daten als JSON exportieren und per Chat/Mail teilen; andere importieren die Datei (ersetzt die lokalen Daten). Beim ersten Start werden Demo-Daten erzeugt. Bei Änderungen an App-Dateien in `sw.js` die Konstante `CACHE` hochzählen, sonst bleibt die alte Version im Cache.
+Alles liegt in `localStorage` (ein JSON-Objekt, Schlüssel `gekkos.data`, Schema-Version 2). Der Coach kann unter ⚙ die Daten als JSON exportieren und per Chat/Mail teilen; andere importieren die Datei (ersetzt die lokalen Daten). Beim ersten Start werden Demo-Daten erzeugt. Bei Änderungen an App-Dateien in `sw.js` die Konstante `CACHE` hochzählen, sonst bleibt die alte Version im Cache.
+
+## Videos vom NAS
+
+1. Auf dem NAS einen Freigabelink erstellen. Synology: File Station, Rechtsklick auf die Videodatei, «Freigeben», Link kopieren (ohne Passwort oder mit). QNAP: File Station, Datei wählen, «Teilen».
+2. In der App (als Coach): Termin öffnen, «+ Video», Bezeichnung (z.B. «1. Drittel»), Link, Teil und Spielbeginn eintragen.
+3. Spielbeginn setzen: «Ansehen» öffnen, Video bis zum Anpfiff des Teils laufen lassen und «Spielbeginn hier setzen» drücken. Danach springt jedes ▶ im Live-Log und in der Statistik (pro Spiel) 5 Sekunden vor das Ereignis.
+
+Hinweise:
+- Für die Wiedergabe in der App muss der Link direkt auf die Videodatei zeigen (MP4/H.264 ist am besten). Sonst «Im Browser öffnen / Herunterladen» nutzen.
+- Der NAS-Upload von 100 Mbit/s reicht für etwa 5 bis 10 gleichzeitige HD-Zuschauer.
+- Datenschutz: Jeder mit dem Link hat Zugriff. Wenn möglich Ablaufdatum und/oder Passwort setzen.
 
 ## Später: APK mit Capacitor
 

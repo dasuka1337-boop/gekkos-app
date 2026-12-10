@@ -60,9 +60,17 @@ App.views.stats = {
       <tbody>${f.map(r => tr(r, this.COLS)).join('')}</tbody></table></div>
       <h3 class="grp">Goalies</h3><div class="tablewrap"><table class="stats"><thead><tr><th class="nr">Nr</th><th class="nm">Name</th>${this.GCOLS.map(([k, l]) => `<th>${l}</th>`).join('')}</tr></thead>
       <tbody>${g.map(r => tr(r, this.GCOLS)).join('')}</tbody></table></div>
+      ${this.log(which)}
       <p class="hint">Sch = Tore + Schüsse aufs Tor + daneben/geblockt. Sch% = Tore/Schüsse. Fang% = Paraden/(Paraden + Gegentore). Sp = Spiele mit Einsatz (laut Live-Daten). Tippe auf eine Spaltenüberschrift zum Sortieren.</p>`;
   },
+  /* Ereignisliste des gewählten Spiels (mit ▶ zum Video) */
+  log(which) {
+    const ev = DB().events.find(e => e.id === which), gs = DB().games[which];
+    if (!ev || !gs || !ev.videos?.length) return '';
+    return `<h3 class="grp">Ereignisse mit Video</h3><div class="log">${[...gs.log].map(l => App.views.live.logRow.call({ game: () => ev }, l, false)).join('')}</div>`;
+  },
   click(act, ds) {
+    if (act === 'play') { const ev = DB().events.find(e => e.id === App.state.statGame); return App.playLog(ev, DB().games[ev.id].log.find(l => l.id === ds.id)); }
     if (act !== 'sort') return;
     const s = App.state.sort || { k: 'pts', d: -1 };
     App.state.sort = { k: ds.k, d: s.k === ds.k ? -s.d : (ds.k === 'name' || ds.k === 'nr' ? 1 : -1) };

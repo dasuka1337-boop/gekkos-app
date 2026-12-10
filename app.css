@@ -110,3 +110,7 @@ table.stats { border-collapse: collapse; width: 100%; font-size: .9rem; font-var
 #toast { position: fixed; left: 50%; bottom: calc(var(--tab) + var(--sab) + 16px); transform: translate(-50%, 20px); background: #000d; border: 1px solid var(--line); padding: 10px 18px; border-radius: 99px; opacity: 0; pointer-events: none; transition: .25s; z-index: 30; }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 @media (min-width: 700px) { .evgrid { grid-template-columns: repeat(5, 1fr); } .sheet { border-radius: 18px; margin-bottom: 4vh; } .modal { align-items: center; } }
+.logline { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.logline .logrow { border-bottom: 0; flex: 1; }
+.play { border: 0; background: var(--green2); color: #fff; border-radius: 8px; min-width: 44px; min-height: 40px; margin-left: 6px; font-size: 16px; }
+.vid { align-items: center; margin: 6px 0; }

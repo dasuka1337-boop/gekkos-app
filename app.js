@@ -54,6 +54,29 @@ App.modal = (title, body, onClick) => {
   return { close, root };
 };
 
+/* ---------- Videos (NAS-Links) ---------- */
+App.parseMmss = v => { const m = String(v).trim().match(/^(\d+):(\d{1,2})$/); return m ? +m[1] * 60 + +m[2] : (/^\d+$/.test(String(v).trim()) ? +v : 0); };
+// Video für einen Teil: exakter Treffer, sonst Video ohne Teil-Angabe (ganzes Spiel)
+App.videoFor = (ev, half) => (ev?.videos || []).find(v => v.half == half) || (ev?.videos || []).find(v => !v.half);
+App.playBtn = (ev, l) => App.videoFor(ev, l.half) ? `<button class="play" data-act="play" data-id="${l.id}" aria-label="Video ab Ereignis abspielen">▶</button>` : '';
+/* Video-Modal; sec = Startzeit im Video. Coach kann den Spielbeginn (offsetSec) setzen. */
+App.playVideo = (ev, v, sec = 0) => {
+  sec = Math.max(0, Math.floor(sec));
+  const m = App.modal(v.label || 'Video', `<video controls playsinline preload="metadata" src="${h(v.url)}" style="width:100%;max-height:60vh;background:#000"></video>
+    <p class="hint">Falls das Video hier nicht startet: <a href="${h(v.url)}#t=${sec}" target="_blank" rel="noopener">Im Browser öffnen / Herunterladen</a></p>
+    ${App.isCoach() ? '<button class="btn wide" data-act="setstart">Spielbeginn hier setzen</button>' : ''}`,
+    act => {
+      if (act !== 'setstart') return;
+      v.offsetSec = Math.round($('video', m.root).currentTime); Store.save(); App.toast('Spielbeginn gesetzt: ' + App.mmss(v.offsetSec));
+    });
+  const vid = $('video', m.root), close = m.close;
+  m.close = () => { vid.pause(); close(); };
+  vid.addEventListener('loadedmetadata', () => { if (sec) vid.currentTime = sec; }, { once: true });
+  vid.addEventListener('error', () => App.toast('Video konnte nicht geladen werden'));
+  return m;
+};
+App.playLog = (ev, l) => { const v = App.videoFor(ev, l.half); if (v) App.playVideo(ev, v, Math.max(0, (v.offsetSec || 0) + l.t - 5)); };
+
 /* Formular-Dialog: fields = HTML; onSave(values) darf false liefern, um offen zu bleiben */
 App.form = (title, fields, onSave, onDelete) => {
   const m = App.modal(title, `<form id="f" autocomplete="off">${fields}
@@ -147,9 +170,38 @@ App.views.termine = {
     }).join('');
     return `<div class="detail">
       ${e.type === 'training' ? `<div class="plan-hint">Übungen: ${e.plan.length ? e.plan.length + ' geplant' : 'noch kein Plan'} · <a href="#" data-act="toplan" data-id="${e.id}">zum Trainingsplan</a></div>` : `<div class="plan-hint"><a href="#" data-act="tolive" data-id="${e.id}">Zum Live-Tagging</a></div>`}
+      ${this.videos(e)}
       ${App.isCoach() ? `<div class="hint">Tippe auf einen Spieler, um den Status zu ändern.</div>` : ''}
       <div class="atts">${rows}</div>
       ${App.isCoach() ? `<div class="row gap"><button class="btn grow" data-act="edit" data-id="${e.id}">Bearbeiten</button></div>` : ''}</div>`;
+  },
+  videos(e) {
+    const vs = e.videos || [], coach = App.isCoach();
+    if (!vs.length && !coach) return '';
+    return `<h3 class="grp">Videos</h3>${vs.map(v => `<div class="row gap vid"><span class="grow">${h(v.label || 'Video')}${v.half ? ` <small class="hint">(${v.half}. Teil)</small>` : ''}</span>
+      <button class="btn" data-act="vplay" data-id="${e.id}" data-v="${v.id}">Ansehen</button>
+      ${coach ? `<button class="btn" data-act="vedit" data-id="${e.id}" data-v="${v.id}" aria-label="Video bearbeiten">✎</button>` : ''}</div>`).join('') || '<p class="hint">Noch keine Videos.</p>'}
+      ${coach ? `<button class="btn" data-act="vnew" data-id="${e.id}">+ Video</button>` : ''}`;
+  },
+  videoEdit(e, v) {
+    const isNew = !v; v = v || { label: '', url: '', half: '', offsetSec: 0 };
+    const m = App.modal(isNew ? 'Video hinzufügen' : 'Video bearbeiten', `<form id="f" autocomplete="off">
+      ${field('Bezeichnung', `<input name="label" required value="${h(v.label)}" placeholder="z.B. 1. Drittel oder Ganzes Spiel">`)}
+      ${field('Link (NAS-Freigabe, https)', `<input type="url" name="url" required value="${h(v.url)}" placeholder="https://...">`)}
+      <div class="row gap">${field('Teil (leer = ganzes Spiel)', `<input type="number" name="half" min="1" max="4" value="${v.half || ''}">`)}${field('Spielbeginn im Video (mm:ss)', `<input name="off" pattern="\\d+:\\d{1,2}|\\d+" value="${App.mmss(v.offsetSec || 0)}">`)}</div>
+      <div class="row gap"><button class="btn primary grow" type="submit">Speichern</button>
+      ${isNew ? '' : '<button class="btn danger" type="button" data-act="vdel">Löschen</button>'}</div></form>`,
+      (act, ds, el, close) => {
+        if (act !== 'vdel') return;
+        if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Wirklich löschen?'; return; }
+        e.videos = e.videos.filter(x => x.id !== v.id); Store.save(); close(); App.render();
+      });
+    $('#f', m.root).onsubmit = ev => {
+      ev.preventDefault(); const f = Object.fromEntries(new FormData(ev.target));
+      if (isNew) { v = { id: Store.uid() }; (e.videos = e.videos || []).push(v); }
+      Object.assign(v, { label: f.label.trim(), url: f.url.trim(), half: f.half ? +f.half : undefined, offsetSec: App.parseMmss(f.off) });
+      Store.save(); m.close(); App.render();
+    };
   },
   ev: id => DB().events.find(e => e.id === id),
   click(act, ds, el) {
@@ -158,6 +210,9 @@ App.views.termine = {
     else if (act === 'toggle') { App.state.open = App.state.open === ds.id ? null : ds.id; App.render(); }
     else if (act === 'new') this.edit(null);
     else if (act === 'edit') this.edit(e);
+    else if (act === 'vplay') App.playVideo(e, e.videos.find(x => x.id === ds.v), e.videos.find(x => x.id === ds.v).offsetSec || 0);
+    else if (act === 'vnew') this.videoEdit(e, null);
+    else if (act === 'vedit') this.videoEdit(e, e.videos.find(x => x.id === ds.v));
     else if (act === 'rsvp') {
       const r = e.rsvp[App.meId()] = e.rsvp[App.meId()] || { s: '', reason: '' };
       r.s = ds.s; Store.save(); App.render();
@@ -179,7 +234,7 @@ App.views.termine = {
       ${field('Titel / Gegner', `<input name="title" value="${h(e.title)}" placeholder="z.B. Heimspiel vs. Bern">`)}
       <div class="row gap">${field('Datum', `<input type="date" name="date" required value="${e.date}">`)}${field('Zeit', `<input type="time" name="time" required value="${e.time}">`)}</div>
       ${field('Ort', `<input name="place" value="${h(e.place)}">`)}`,
-      v => { if (isNew) { e = { id: Store.uid(), rsvp: {}, plan: [] }; DB().events.push(e); } Object.assign(e, v); },
+      v => { if (isNew) { e = { id: Store.uid(), rsvp: {}, plan: [], videos: [] }; DB().events.push(e); } Object.assign(e, v); },
       isNew ? null : () => { const d = DB(); d.events = d.events.filter(x => x.id !== e.id); delete d.games[e.id]; Store.save(); });
   }
 };

@@ -1,5 +1,5 @@
 /* Service Worker: Cache-first für alle App-Dateien. Bei Änderungen CACHE hochzählen. */
-const CACHE = 'gekkos-v1';
+const CACHE = 'gekkos-v2';
 const FILES = ['./', 'index.html', 'app.css', 'store.js', 'app.js', 'live.js', 'stats.js', 'training.js',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
