@@ -1,1 +1,49 @@
-# gekkos-app
+# Gekkos Team (PWA-Prototyp)
+
+Offline-fähige Web-App für das Inline-Hockey-Team Gekkos (Nationalliga B): Termine mit An-/Abmeldung, Kader, Live-Tagging im Spiel, Statistik und Trainingsplanung. Reines HTML/CSS/JS, kein Build-Schritt, keine externen Abhängigkeiten.
+
+## Lokal testen
+
+```bash
+cd gekkos-app
+python3 -m http.server 8000
+```
+
+Dann `http://localhost:8000` im Browser öffnen. Der Service Worker braucht `localhost` oder HTTPS (über `file://` läuft die App, aber ohne Offline-Cache). Für Tests auf dem Handy im gleichen WLAN: `http://<IP-des-Rechners>:8000` (installieren/offline geht dort nur mit HTTPS, z.B. via GitHub Pages, Netlify oder Cloudflare Pages).
+
+## Installieren
+
+- **iPhone (Safari):** Seite öffnen, Teilen-Symbol antippen, «Zum Home-Bildschirm» wählen, «Hinzufügen».
+- **Android (Chrome):** Menü (drei Punkte), «App installieren» bzw. «Zum Startbildschirm hinzufügen».
+
+## Bedienung in Kürze
+
+- **⚙ (oben rechts):** Rolle («Ich bin» Coach oder Spieler), Länge der Spielteile, Export/Import/Reset.
+- **Termine:** Karte antippen für Details. Spieler sagen zu/ab (mit Grund). Coach legt Termine an, bearbeitet sie und kann Status einzelner Spieler durch Antippen ändern.
+- **Live:** Spiel wählen, Linie (4 Feldspieler + Goalie) setzen, Uhr starten, Ereignisse antippen. Bei «Tor»: Schütze, dann bis zu 2 Assists. Jedes Ereignis speichert Spielzeit und Echtzeit (ISO) fürs Video. «CSV-Export» liefert `game, half, game_clock, wall_time, type, players` (erste Nummer = Schütze/Hauptspieler).
+- **Stats:** Spaltenköpfe antippen zum Sortieren; oben Saison oder einzelnes Spiel wählen. Schussquote = Tore/Schüsse, Fangquote = Paraden/(Paraden + Gegentore), +/- zählt die Feldspieler der Linie bei Toren/Gegentoren.
+- **Training:** Übungsbibliothek und Plan pro Training (Reihenfolge, Gesamtdauer, Endzeit).
+
+## Daten
+
+Alles liegt in `localStorage` (ein JSON-Objekt, Schlüssel `gekkos.data`, Schema-Version 1). Der Coach kann unter ⚙ die Daten als JSON exportieren und per Chat/Mail teilen; andere importieren die Datei (ersetzt die lokalen Daten). Beim ersten Start werden Demo-Daten erzeugt. Bei Änderungen an App-Dateien in `sw.js` die Konstante `CACHE` hochzählen, sonst bleibt die alte Version im Cache.
+
+## Später: APK mit Capacitor
+
+```bash
+npm init -y
+npm i @capacitor/core @capacitor/cli @capacitor/android
+npx cap init "Gekkos Team" ch.gekkos.team --web-dir=.
+npx cap add android
+npx cap sync
+npx cap open android   # Android Studio: Build > Build APK(s)
+```
+
+Hinweis: `--web-dir=.` kopiert den ganzen Ordner; besser die App-Dateien in einen Unterordner `www/` legen und `--web-dir=www` nutzen. Für iOS analog `@capacitor/ios` (Mac mit Xcode nötig).
+
+## Nächste Schritte: Sync mit Supabase
+
+1. Supabase-Projekt anlegen; Tabellen `players`, `events`, `rsvps`, `exercises`, `game_events` (entsprechend dem JSON-Schema in `store.js`).
+2. Auth (E-Mail-Magic-Link) und Row-Level-Security: Coach darf schreiben, Spieler nur eigene Zu-/Absagen.
+3. `store.js` um `Store.sync()` erweitern: lokal weiterhin zuerst schreiben (offline-first), Änderungen mit Zeitstempel in eine Queue legen und bei Verbindung hochladen; Realtime-Abos für Termine und Zusagen.
+4. Optional: Web-Push für Terminerinnerungen, Videosynchronisation über die `wall_time`-Spalte.

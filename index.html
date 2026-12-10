@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gekkos Team</title>
+  <meta name="theme-color" content="#1b5e20">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gekkos">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Gekkos</h1>
+    <span id="whoami" class="who"></span>
+    <button id="settings-btn" class="icon-btn" aria-label="Einstellungen">⚙</button>
+  </header>
+  <main id="main"></main>
+  <nav class="tabbar" aria-label="Hauptnavigation">
+    <button data-tab="termine"><i>📅</i>Termine</button>
+    <button data-tab="kader"><i>👥</i>Kader</button>
+    <button data-tab="live"><i>⏱</i>Live</button>
+    <button data-tab="stats"><i>📊</i>Stats</button>
+    <button data-tab="training"><i>🏒</i>Training</button>
+  </nav>
+  <div id="modal" class="modal" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+  <script src="live.js"></script>
+  <script src="stats.js"></script>
+  <script src="training.js"></script>
+</body>
+</html>
