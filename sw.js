@@ -1,6 +1,6 @@
 /* Service Worker: Cache-first für alle App-Dateien. Bei Änderungen CACHE hochzählen. */
-const CACHE = 'gekkos-v4';
-const FILES = ['./', 'index.html', 'app.css', 'store.js', 'app.js', 'live.js', 'stats.js', 'training.js', 'rink.js', 'import.js',
+const CACHE = 'gekkos-v5';
+const FILES = ['./', 'index.html', 'app.css', 'store.js', 'sync.js', 'app.js', 'live.js', 'stats.js', 'training.js', 'rink.js', 'import.js',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -10,7 +10,7 @@ self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;   // Supabase etc. nie cachen
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).catch(() =>
     e.request.mode === 'navigate' ? caches.match('index.html') : Response.error())));
 });

@@ -1,0 +1,16 @@
+{
+  "name": "gekkos-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Capacitor-Huelle fuer die Gekkos-Team-App (Android-APK)",
+  "scripts": {
+    "web": "bash copy-web.sh",
+    "sync": "bash copy-web.sh && npx cap sync android",
+    "open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.1.1",
+    "@capacitor/cli": "9.1.1",
+    "@capacitor/core": "9.1.1"
+  }
+}

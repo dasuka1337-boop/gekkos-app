@@ -123,3 +123,6 @@ table.stats { border-collapse: collapse; width: 100%; font-size: .9rem; font-var
 .pin { color: var(--muted); font-size: .8rem; }
 .kirow { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .stats .zn { text-align: left; white-space: normal; }
+.code { font-size: 1.4rem; letter-spacing: .12em; user-select: all; }
+.panel input, .panel select { min-height: 44px; }
+.panel h4 { margin: 14px 0 6px; }

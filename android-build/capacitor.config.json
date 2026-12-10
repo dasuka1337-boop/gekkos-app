@@ -1,0 +1,8 @@
+{
+  "appId": "ch.gekkos.team",
+  "appName": "Gekkos",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

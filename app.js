@@ -123,6 +123,7 @@ function boot() {
   });
   if (!DB().settings.role || (DB().settings.role !== 'coach' && !App.player(DB().settings.role))) DB().settings.role = 'coach';
   App.render();
+  Sync.init();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(console.warn);
 }
 
@@ -282,28 +283,36 @@ App.views.settings = {
     const s = DB().settings;
     return `<div class="toolbar"><button class="btn" data-act="back">← Zurück</button><h2>Einstellungen</h2></div>
     <div class="panel">
-      ${field('Ich bin', `<select data-chg="role"><option value="coach" ${s.role === 'coach' ? 'selected' : ''}>Coach</option>${App.sortedPlayers().map(p => `<option value="${p.id}" ${s.role === p.id ? 'selected' : ''}>#${p.number} ${h(p.name)}</option>`).join('')}</select>`)}
+      ${field('Ich bin' + (Sync.team() ? ' (durch Team festgelegt)' : ''), `<select data-chg="role" ${Sync.team() ? 'disabled' : ''}><option value="coach" ${s.role === 'coach' ? 'selected' : ''}>Coach</option>${App.sortedPlayers().map(p => `<option value="${p.id}" ${s.role === p.id ? 'selected' : ''}>#${p.number} ${h(p.name)}</option>`).join('')}</select>`)}
       <div class="row gap">${field('Anzahl Drittel/Hälften', `<input type="number" min="1" max="4" value="${s.halves}" data-chg="halves">`)}
       ${field('Minuten pro Teil', `<input type="number" min="1" max="60" value="${s.halfMin}" data-chg="halfMin">`)}</div>
     </div>
+    ${Sync.panel()}
     <div class="panel"><h3>Daten</h3>
       <p class="hint">Alle Daten liegen nur auf diesem Gerät. Mit Export/Import kann der Coach sie als JSON-Datei teilen.</p>
       <div class="row gap wrap"><button class="btn" data-act="export">Export (JSON)</button>
       <label class="btn">Import (JSON)<input type="file" accept="application/json,.json" data-chg="import" hidden></label>
-      <button class="btn danger" data-act="reset">Zurücksetzen (Demo-Daten)</button></div></div>
+      <button class="btn danger" data-act="reset">Zurücksetzen (Demo-Daten)</button>
+      <button class="btn danger" data-act="empty">Demo-Daten entfernen (leer starten)</button></div></div>
     <div class="panel"><h3>KI-Analyse</h3>
       <p class="hint">Ereignisse aus der lokalen Video-Analyse (JSON oder CSV, Format siehe IMPORT-FORMAT.md) einem Spiel hinzufügen.</p>
       <label class="btn">KI-Analyse importieren<input type="file" accept=".json,.csv,application/json,text/csv" data-chg="kiimport" hidden></label></div>
     <p class="hint center">Gekkos Team · Version 1 · Schema ${DB().version}</p>`;
   },
-  click(act) {
+  click(act, ds, el) {
     if (act === 'back') App.go('termine');
     else if (act === 'export') App.download(`gekkos-daten-${Store.addDays(0)}.json`, Store.exportJson(), 'application/json');
+    else if (act === 'empty') {
+      if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Wirklich alles leeren?'; return; }
+      Store.empty(); App.toast('Daten geleert'); App.render();
+    }
+    else if (act.startsWith('sync-')) Sync.click(act, ds, el);
     else if (act === 'reset' && confirm('Alle Daten löschen und Demo-Daten laden?')) { Store.reset(); App.toast('Zurückgesetzt'); App.render(); }
   },
   change(name, ds, el) {
     const s = DB().settings;
-    if (name === 'role') { s.role = el.value; Store.save(); App.render(); }
+    if (name.startsWith('sync-')) Sync.change(name, el);
+    else if (name === 'role') { s.role = el.value; Store.save(); App.render(); }
     else if (name === 'halves' || name === 'halfMin') { s[name] = Math.max(1, +el.value || 1); Store.save(); App.toast('Gespeichert'); }
     else if (name === 'kiimport') { const f = el.files[0]; if (f) f.text().then(t => KI.start(t, f.name)); el.value = ''; }
     else if (name === 'import') {

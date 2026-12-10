@@ -2,8 +2,9 @@
    Alle Views lesen/schreiben über Store.db und rufen danach Store.save(). */
 const Store = (() => {
   const KEY = 'gekkos.data';
-  const VERSION = 4;
+  const VERSION = 5;
   let db = null;
+  const hooks = {};   // hooks.save: wird von sync.js nach jedem save() aufgerufen (Änderungserkennung)
 
   const uid = () => Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
   const pad = n => String(n).padStart(2, '0');
@@ -99,7 +100,7 @@ const Store = (() => {
     events.filter(e => e.type === 'game' && e.date < addDays(0)).forEach((e, i) => {
       games[e.id] = { half: 2, acc: 0, startedAt: null, line: [], goalie: goalies[0], log: demoLog(players, e.date, goalies, 7 + i * 5) };
     });
-    return { version: VERSION, settings: { role: 'coach', halves: 2, halfMin: 20, liveGame: null, team: 'Gekkos' }, players, events, exercises, games };
+    return { version: VERSION, settings: { role: 'coach', halves: 2, halfMin: 20, liveGame: null, team: 'Gekkos' }, players, events, exercises, games, opponents: [] };
   }
 
   /* ---------- Schema-Migration (für spätere Versionen) ---------- */
@@ -114,6 +115,8 @@ const Store = (() => {
     Object.values(d.games).forEach(gs => (gs.log || []).forEach(l => { if (!l.source) l.source = 'live'; }));
     // v4: Video-Art kind ('spiel' | 'highlights'), fehlend = 'spiel'
     d.events.forEach(e => e.videos.forEach(v => { if (!v.kind) v.kind = 'spiel'; }));
+    // v5: Gegner-Liste (Schnittstelle zur Gegneranalyse, optional; events[].opponent_id verweist darauf)
+    d.opponents = Array.isArray(d.opponents) ? d.opponents : [];
     d.version = VERSION;
     return d;
   }
@@ -124,13 +127,18 @@ const Store = (() => {
     save();
     return db;
   }
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { alert('Speichern fehlgeschlagen: ' + e.message); } }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { alert('Speichern fehlgeschlagen: ' + e.message); }
+    if (hooks.save) { try { hooks.save(); } catch (e) { console.warn('Sync-Hook', e); } }
+  }
 
   return {
-    uid, isoDate, addDays, load, save,
+    uid, isoDate, addDays, load, save, hooks,
     get db() { return db; },
     exportJson: () => JSON.stringify(db, null, 2),
     importJson(text) { db = migrate(JSON.parse(text)); save(); },
-    reset() { db = seed(); save(); }
+    reset() { db = seed(); save(); },
+    // Leerer Datenstand (ohne Demo-Daten), Einstellungen bleiben
+    empty() { db = { version: VERSION, settings: db.settings, players: [], events: [], exercises: [], games: {}, opponents: [] }; db.settings.liveGame = null; save(); }
   };
 })();
