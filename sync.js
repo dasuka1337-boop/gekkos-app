@@ -36,16 +36,16 @@ const Sync = (() => {
       remove(db, r) { db.players = db.players.filter(p => p.id !== r.id); }
     },
     opponents: {
-      collect: db => Object.fromEntries((db.opponents || []).map(o => [o.id, { id: o.id, name: o.name, league: o.league ?? null, notes: o.notes || {} }])),
-      apply(db, r) { db.opponents = db.opponents || []; let o = byId(db.opponents, r.id); if (!o) db.opponents.push(o = { id: r.id }); Object.assign(o, { name: r.name, league: r.league, notes: r.notes || {} }); },
+      collect: db => Object.fromEntries((db.opponents || []).map(o => [o.id, { id: o.id, name: o.name, league: o.liga ?? o.league ?? null, notes: Object.fromEntries(Object.entries(o).filter(([k]) => !['id', 'name', 'liga', 'league'].includes(k))) }])),
+      apply(db, r) { db.opponents = db.opponents || []; let o = byId(db.opponents, r.id); if (!o) db.opponents.push(o = { id: r.id }); Object.assign(o, r.notes || {}, { name: r.name, liga: r.league }); },
       remove(db, r) { db.opponents = (db.opponents || []).filter(o => o.id !== r.id); }
     },
     events: {
-      collect: db => Object.fromEntries(db.events.map(e => [e.id, { id: e.id, type: e.type, date: e.date, time: e.time, place: e.place || '', title: e.title || '', videos: e.videos || [], opponent_id: e.opponent_id ?? null }])),
+      collect: db => Object.fromEntries(db.events.map(e => [e.id, { id: e.id, type: e.type, date: e.date, time: e.time, place: e.place || '', title: e.title || '', videos: e.videos || [], opponent_id: e.opponentId ?? null }])),
       apply(db, r) {
         let e = byId(db.events, r.id); if (!e) db.events.push(e = { id: r.id, rsvp: {}, plan: [], videos: [] });
         Object.assign(e, { type: r.type, date: r.date, time: r.time, place: r.place, title: r.title, videos: r.videos || [] });
-        if (r.opponent_id) e.opponent_id = r.opponent_id; else delete e.opponent_id;
+        if (r.opponent_id) e.opponentId = r.opponent_id; else delete e.opponentId;
       },
       remove(db, r) { db.events = db.events.filter(e => e.id !== r.id); delete db.games[r.id]; }
     },
@@ -250,7 +250,7 @@ const Sync = (() => {
     if (replace) {
       try { localStorage.setItem('gekkos.backup', Store.exportJson()); } catch (e) { /* Backup ist Zugabe */ }
       const d = DB(); applying = true;
-      Object.assign(d, { players: [], events: [], exercises: [], games: {}, opponents: [] }); d.settings.liveGame = null;
+      Object.assign(d, { players: [], events: [], exercises: [], games: {}, opponents: [], opponentGames: [], opponentEvents: [] }); d.settings.liveGame = null;
       applying = false; Store.save(); changed = true;
       S.hashes = {}; S.dirty = {}; S.last = {};
     }

@@ -137,7 +137,7 @@ App.views.termine = {
       .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) * (st.past ? -1 : 1));
     return `<div class="toolbar">
       <div class="seg"><button class="${st.past ? '' : 'on'}" data-act="past" data-v="0">Kommende</button><button class="${st.past ? 'on' : ''}" data-act="past" data-v="1">Vergangene</button></div>
-      ${App.isCoach() ? '<button class="btn primary" data-act="new">+ Termin</button>' : ''}</div>
+      <button class="btn" data-act="gegner">Gegner</button>${App.isCoach() ? '<button class="btn primary" data-act="new">+ Termin</button>' : ''}</div>
       ${evs.map(e => this.card(e)).join('') || '<p class="empty">Keine Termine.</p>'}`;
   },
   counts(e) {
@@ -171,7 +171,7 @@ App.views.termine = {
         <span>#${p.number} ${h(p.name)}</span><span>${lab}${r.reason ? ' · ' + h(r.reason) : ''}</span></${tag}>`;
     }).join('');
     return `<div class="detail">
-      ${e.type === 'training' ? `<div class="plan-hint">Übungen: ${e.plan.length ? e.plan.length + ' geplant' : 'noch kein Plan'} · <a href="#" data-act="toplan" data-id="${e.id}">zum Trainingsplan</a></div>` : `<div class="plan-hint"><a href="#" data-act="tolive" data-id="${e.id}">Zum Live-Tagging</a></div>`}
+      ${e.type === 'training' ? `<div class="plan-hint">Übungen: ${e.plan.length ? e.plan.length + ' geplant' : 'noch kein Plan'} · <a href="#" data-act="toplan" data-id="${e.id}">zum Trainingsplan</a></div>` : `<div class="plan-hint"><a href="#" data-act="tolive" data-id="${e.id}">Zum Live-Tagging</a>${Opp.get(e.opponentId) ? ` · <a href="#" data-act="gopp" data-id="${e.id}">Gegner-Info</a>` : ''}</div>`}
       ${this.videos(e)}
       ${App.isCoach() ? `<div class="hint">Tippe auf einen Spieler, um den Status zu ändern.</div>` : ''}
       <div class="atts">${rows}</div>
@@ -216,6 +216,8 @@ App.views.termine = {
     if (act === 'past') { App.state.past = ds.v === '1'; App.render(); }
     else if (act === 'toggle') { App.state.open = App.state.open === ds.id ? null : ds.id; App.render(); }
     else if (act === 'new') this.edit(null);
+    else if (act === 'gegner') { App.state.opp = null; App.go('gegner'); }
+    else if (act === 'gopp') Opp.open(e.opponentId);
     else if (act === 'edit') this.edit(e);
     else if (act === 'vplay') App.playVideo(e, e.videos.find(x => x.id === ds.v), e.videos.find(x => x.id === ds.v).offsetSec || 0);
     else if (act === 'xport') KI.exportStart(e);
@@ -297,6 +299,9 @@ App.views.settings = {
     <div class="panel"><h3>KI-Analyse</h3>
       <p class="hint">Ereignisse aus der lokalen Video-Analyse (JSON oder CSV, Format siehe IMPORT-FORMAT.md) einem Spiel hinzufügen.</p>
       <label class="btn">KI-Analyse importieren<input type="file" accept=".json,.csv,application/json,text/csv" data-chg="kiimport" hidden></label></div>
+    <div class="panel"><h3>Gegner-Datenbank</h3>
+      <p class="hint">Datei gegner-db.json (Format gekkos-gegner) aus der Gegneranalyse. Ersetzt Gegner, Spiele und Ereignisse.</p>
+      <label class="btn">Gegner-Datenbank importieren<input type="file" accept=".json,application/json" data-chg="oppimport" hidden></label></div>
     <p class="hint center">Gekkos Team · Version 1 · Schema ${DB().version}</p>`;
   },
   click(act, ds, el) {
@@ -314,6 +319,7 @@ App.views.settings = {
     if (name.startsWith('sync-')) Sync.change(name, el);
     else if (name === 'role') { s.role = el.value; Store.save(); App.render(); }
     else if (name === 'halves' || name === 'halfMin') { s[name] = Math.max(1, +el.value || 1); Store.save(); App.toast('Gespeichert'); }
+    else if (name === 'oppimport') { const f = el.files[0]; if (f) f.text().then(t => Opp.start(t)); el.value = ''; }
     else if (name === 'kiimport') { const f = el.files[0]; if (f) f.text().then(t => KI.start(t, f.name)); el.value = ''; }
     else if (name === 'import') {
       const f = el.files[0]; if (!f) return;

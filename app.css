@@ -126,3 +126,5 @@ table.stats { border-collapse: collapse; width: 100%; font-size: .9rem; font-var
 .code { font-size: 1.4rem; letter-spacing: .12em; user-select: all; }
 .panel input, .panel select { min-height: 44px; }
 .panel h4 { margin: 14px 0 6px; }
+.bar { display: inline-block; width: 90px; height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; vertical-align: middle; }
+.bar i { display: block; height: 100%; background: var(--lime); }

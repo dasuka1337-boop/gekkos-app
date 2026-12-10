@@ -48,6 +48,12 @@ Hinweise:
 - Der NAS-Upload von 100 Mbit/s reicht für etwa 5 bis 10 gleichzeitige HD-Zuschauer.
 - Datenschutz: Jeder mit dem Link hat Zugriff. Wenn möglich Ablaufdatum und/oder Passwort setzen.
 
+## Gegner-Datenbank
+
+- Import unter ⚙ «Gegner-Datenbank importieren» (`gegner-db.json`, Format `gekkos-gegner` v1, erzeugt von der Gegneranalyse; Beispiel in `samples/`). Vorschau mit Zahlen, dann Ersetzen von Gegnern, Spielen und Ereignissen.
+- Spiel-Termine werden automatisch einem Gegner zugeordnet (`matchNames` als Teilstring im Titel, oder `spiele[].appEventId`). Ansicht «Gegner» über den Knopf im Termine-Kopf oder «Gegner-Info» im Spiel-Termin: Bilanz, Scouting, Spieler, Spiele, Videos-Links, Schusskarte des Gegners.
+- Sync: Gegner (inkl. Zusatzfelder in `notes`) und `events.opponent_id` werden synchronisiert. `opponentGames` und `opponentEvents` bleiben nur lokal (nicht in Supabase, nur im JSON-Export). Schema 6.
+
 ## Team-Synchronisation (optional)
 
 Ohne Einrichtung läuft die App rein lokal. Mit Supabase (nur `fetch`, kein SDK, kein CDN) werden Termine, Zu-/Absagen, Kader, Spiel-Ereignisse, Übungen und Pläne zwischen Geräten abgeglichen.

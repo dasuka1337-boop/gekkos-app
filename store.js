@@ -2,7 +2,7 @@
    Alle Views lesen/schreiben über Store.db und rufen danach Store.save(). */
 const Store = (() => {
   const KEY = 'gekkos.data';
-  const VERSION = 5;
+  const VERSION = 6;
   let db = null;
   const hooks = {};   // hooks.save: wird von sync.js nach jedem save() aufgerufen (Änderungserkennung)
 
@@ -100,7 +100,7 @@ const Store = (() => {
     events.filter(e => e.type === 'game' && e.date < addDays(0)).forEach((e, i) => {
       games[e.id] = { half: 2, acc: 0, startedAt: null, line: [], goalie: goalies[0], log: demoLog(players, e.date, goalies, 7 + i * 5) };
     });
-    return { version: VERSION, settings: { role: 'coach', halves: 2, halfMin: 20, liveGame: null, team: 'Gekkos' }, players, events, exercises, games, opponents: [] };
+    return { version: VERSION, settings: { role: 'coach', halves: 2, halfMin: 20, liveGame: null, team: 'Gekkos' }, players, events, exercises, games, opponents: [], opponentGames: [], opponentEvents: [] };
   }
 
   /* ---------- Schema-Migration (für spätere Versionen) ---------- */
@@ -117,6 +117,10 @@ const Store = (() => {
     d.events.forEach(e => e.videos.forEach(v => { if (!v.kind) v.kind = 'spiel'; }));
     // v5: Gegner-Liste (Schnittstelle zur Gegneranalyse, optional; events[].opponent_id verweist darauf)
     d.opponents = Array.isArray(d.opponents) ? d.opponents : [];
+    // v6: Gegner-Datenbank (opponentGames/opponentEvents nur lokal), events[].opponentId statt opponent_id
+    d.opponentGames = Array.isArray(d.opponentGames) ? d.opponentGames : [];
+    d.opponentEvents = Array.isArray(d.opponentEvents) ? d.opponentEvents : [];
+    d.events.forEach(e => { if (e.opponent_id) { if (!e.opponentId) e.opponentId = e.opponent_id; delete e.opponent_id; } });
     d.version = VERSION;
     return d;
   }
@@ -139,6 +143,6 @@ const Store = (() => {
     importJson(text) { db = migrate(JSON.parse(text)); save(); },
     reset() { db = seed(); save(); },
     // Leerer Datenstand (ohne Demo-Daten), Einstellungen bleiben
-    empty() { db = { version: VERSION, settings: db.settings, players: [], events: [], exercises: [], games: {}, opponents: [] }; db.settings.liveGame = null; save(); }
+    empty() { db = { version: VERSION, settings: db.settings, players: [], events: [], exercises: [], games: {}, opponents: [], opponentGames: [], opponentEvents: [] }; db.settings.liveGame = null; save(); }
   };
 })();
