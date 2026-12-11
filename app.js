@@ -140,7 +140,7 @@ App.views.termine = {
     return `<div class="toolbar">
       <div class="seg"><button class="${st.past ? '' : 'on'}" data-act="past" data-v="0">Kommende</button><button class="${st.past ? 'on' : ''}" data-act="past" data-v="1">Vergangene</button></div>
       <button class="btn" data-act="gegner">Gegner</button>${App.isCoach() ? '<button class="btn primary" data-act="new">+ Termin</button>' : ''}</div>
-      ${evs.map(e => this.card(e)).join('') || '<p class="empty">Keine Termine.</p>'}`;
+      ${evs.length ? `<div class="cols">${evs.map(e => this.card(e)).join('')}</div>` : '<p class="empty">Keine Termine.</p>'}`;
   },
   counts(e) {
     const ps = DB().players; let y = 0, n = 0;
@@ -267,7 +267,7 @@ App.views.kader = {
           <span class="num">${p.number}</span><span class="grow">${h(p.name)}</span><span class="sub">${App.offi(p) || (p.shoots ? (p.pos === 'G' ? 'Fanghand ' : 'Schuss ') + p.shoots : '')}</span>
         </${App.isCoach() ? 'button' : 'div'}>`).join('');
     }).join('');
-    return `<div class="toolbar"><h2>Kader (${DB().players.length})</h2>${App.isCoach() ? '<button class="btn primary" data-act="new">+ Spieler</button>' : ''}</div>${groups}`;
+    return `<div class="toolbar"><h2>Kader (${DB().players.length})</h2>${App.isCoach() ? '<button class="btn primary" data-act="new">+ Spieler</button>' : ''}</div><div class="cols">${groups}</div>`;
   },
   click(act, ds) {
     if (act === 'new') this.edit(null); else if (act === 'edit') this.edit(App.player(ds.id));

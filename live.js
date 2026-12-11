@@ -28,20 +28,20 @@ App.views.live = {
     const assist = App.state.liveMode === 'assist';
     const seg = `<div class="seg modeseg"><button class="${assist ? '' : 'on'}" data-act="mode" data-v="live">Live-Tagging</button><button class="${assist ? 'on' : ''}" data-act="mode" data-v="assist">Assistent</button></div>`;
     const goalie = gs.goalie ? App.pnum(gs.goalie) : '–';
-    return `${seg}<div class="panel">
+    return `<div class="live-wrap">${seg}<div class="panel lhead">
       <select data-chg="game" aria-label="Spiel wählen">${games.map(g => `<option value="${g.id}" ${g.id === ev.id ? 'selected' : ''}>${App.fmtDate(g.date)} ${h(g.title)}</option>`).join('')}</select>
       <div class="score"><span>${h(s.team)}</span><b>${sf} : ${sa}</b><span>Gegner</span></div>
       <div class="clock-wrap"><div class="half" id="half"></div><div class="clock" id="clock">00:00</div></div>
       ${coach || assist ? `<div class="row gap"><button class="btn primary grow" id="runbtn" data-act="run"></button>
         <button class="btn" data-act="nexthalf">Nächster Teil</button><button class="btn" data-act="setclock" aria-label="Uhr stellen">⏱</button></div>` : ''}
     </div>
-    ${assist ? App.assist.body(gs) : coach ? `<div class="panel line" data-act="line" role="button" tabindex="0"><div><small>Auf dem Feld</small>
+    ${assist ? `<div class="lm">${App.assist.body(gs)}</div>` : coach ? `<div class="panel line" data-act="line" role="button" tabindex="0"><div><small>Auf dem Feld</small>
       <div class="chips">${gs.line.length ? gs.line.map(id => `<span class="chip">${App.player(id)?.number ?? '?'}</span>`).join('') : '<span class="warn">Linie wählen</span>'}</div></div>
       <div><small>Goalie</small><div class="chips"><span class="chip g">${goalie.replace('#', '')}</span></div></div><span class="edit">✎</span></div>
-    <div class="evgrid">${Object.entries(App.EVT).map(([k, [l, c]]) => `<button class="ev ${c}" data-act="evt" data-t="${k}">${l}</button>`).join('')}</div>
-    <div class="row gap"><button class="btn grow" data-act="undo">↶ Rückgängig</button><button class="btn grow" data-act="csv">CSV-Export</button></div>` : ''}
+    <div class="evgrid lm">${Object.entries(App.EVT).map(([k, [l, c]]) => `<button class="ev ${c}" data-act="evt" data-t="${k}">${l}</button>`).join('')}</div>
+    <div class="row gap lrow"><button class="btn grow" data-act="undo">↶ Rückgängig</button><button class="btn grow" data-act="csv">CSV-Export</button></div>` : ''}
     <h3 class="grp">Ereignisse (${gs.log.length})</h3>
-    <div class="log">${[...gs.log].reverse().map(l => this.logRow(l, coach)).join('') || '<p class="empty">Noch keine Ereignisse.</p>'}</div>`;
+    <div class="log">${[...gs.log].reverse().map(l => this.logRow(l, coach)).join('') || '<p class="empty">Noch keine Ereignisse.</p>'}</div></div>`;
   },
   logRow(l, coach) {
     const [label, c] = App.EVT[l.type] || [l.type, 'n'];
