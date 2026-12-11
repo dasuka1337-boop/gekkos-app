@@ -63,3 +63,10 @@ Ohne Einrichtung läuft die App rein lokal. Mit Supabase (nur `fetch`, kein SDK,
 - Sync-Zustand und Sitzung liegen in `localStorage` unter `gekkos.sync`, nicht im Daten-Export.
 - Einrichtung: `ANLEITUNG-START.md`. Android-APK: `android-build/ANLEITUNG-APK.md`.
 
+
+## Vereinsdaten und Spielplan (Schema 7)
+
+- **Einstellungen > Vereinsdaten laden**: ersetzt Demo-Daten durch den Kader 2026 (`data/kader-2026.json`, offizielle Verbandsstatistik in `player.official`), die Gegner-Datenbank (`data/gegner-db.json`) und die 25 Spiele 2026 als vergangene Termine mit Resultat (`event.result`). Nummern und Positionen sind offen und werden vom Coach nachgetragen. Übungen bleiben.
+- **Stats > Verband 2026**: offizielle Tabelle, sortierbar.
+- **Spielplan importieren (.ics)**: Teamkalender von https://inline-hockey.ch/games/exportiCal/t/2169 herunterladen und in den Einstellungen importieren. Zuordnung über UID (`event.icalUid`), sonst Datum und Titel. Testdatei: `samples/test-spielplan.ics`.
+- Hinweis: `official`, `result`, `icalUid` und `note` sind lokal und werden von der Supabase-Synchronisation noch nicht übertragen.

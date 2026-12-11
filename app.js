@@ -4,7 +4,7 @@ const App = {
   tab: 'termine',
   views: {},
   state: {},        // flüchtiger UI-Zustand (aufgeklappte Karten etc.)
-  POS: { S: 'Sturm', V: 'Verteidigung', G: 'Goalie' },
+  POS: { S: 'Sturm', V: 'Verteidigung', G: 'Goalie', '?': 'Position offen' },
   DAYS: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa']
 };
 
@@ -16,9 +16,10 @@ App.isCoach = () => DB().settings.role === 'coach';
 App.meId = () => App.isCoach() ? null : DB().settings.role;
 App.player = id => DB().players.find(p => p.id === id);
 App.pnum = id => { const p = App.player(id); return p ? '#' + p.number : '?'; };
+App.offi = p => { const o = p.official && p.official['2026']; return o ? `Sp ${o.gp} · T ${o.g} · A ${o.a} · P ${o.pts}` : ''; };
 App.pname = id => { const p = App.player(id); return p ? `#${p.number} ${p.name}` : '(gelöscht)'; };
 App.fmtDate = s => { const d = new Date(s + 'T00:00'); return `${App.DAYS[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}.`; };
-App.sortedPlayers = () => [...DB().players].sort((a, b) => a.number - b.number);
+App.sortedPlayers = () => [...DB().players].sort((a, b) => (a.number === '' ? 999 : a.number) - (b.number === '' ? 999 : b.number) || a.name.localeCompare(b.name));
 App.pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '–';
 App.mmss = sec => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
 App.opts = (list, sel) => list.map(([v, l]) => `<option value="${h(v)}" ${v == sel ? 'selected' : ''}>${h(l)}</option>`).join('');
@@ -152,7 +153,7 @@ App.views.termine = {
       <div class="card-top" data-act="toggle" data-id="${e.id}" role="button" tabindex="0">
         <div class="date"><b>${App.fmtDate(e.date)}</b><span>${h(e.time)}</span></div>
         <div class="grow"><span class="badge ${game ? 'g' : 't'}">${game ? 'Spiel' : 'Training'}</span>
-          <div class="title">${h(e.title || (game ? 'Spiel' : 'Training'))}</div><div class="sub">${h(e.place)}</div></div>
+          <div class="title">${h(e.title || (game ? 'Spiel' : 'Training'))}${game && e.date < Store.addDays(0) ? Club.badge(e) : ''}</div><div class="sub">${h([e.note, e.place].filter(Boolean).join(' · '))}</div></div>
         <div class="counts"><span class="yes">✓ ${c.y}</span><span class="no">✗ ${c.n}</span><span class="open">? ${c.o}</span></div>
       </div>
       ${mine !== null && mine !== false && App.meId() ? `<div class="mine">
@@ -242,9 +243,12 @@ App.views.termine = {
     App.form(isNew ? 'Neuer Termin' : 'Termin bearbeiten', `
       ${field('Art', `<select name="type">${App.opts([['training', 'Training'], ['game', 'Spiel']], e.type)}</select>`)}
       ${field('Titel / Gegner', `<input name="title" value="${h(e.title)}" placeholder="z.B. Heimspiel vs. Bern">`)}
-      <div class="row gap">${field('Datum', `<input type="date" name="date" required value="${e.date}">`)}${field('Zeit', `<input type="time" name="time" required value="${e.time}">`)}</div>
-      ${field('Ort', `<input name="place" value="${h(e.place)}">`)}`,
-      v => { if (isNew) { e = { id: Store.uid(), rsvp: {}, plan: [], videos: [] }; DB().events.push(e); } Object.assign(e, v); },
+      <div class="row gap">${field('Datum', `<input type="date" name="date" required value="${e.date}">`)}${field('Zeit', `<input type="time" name="time" value="${e.time}">`)}</div>
+      ${field('Ort', `<input name="place" value="${h(e.place)}">`)}
+      ${field('Notiz (z.B. Phase)', `<input name="note" value="${h(e.note || '')}">`)}
+      <div class="row gap">${field('Resultat Gekkos (nur Spiel)', `<input type="number" min="0" name="rg" value="${e.result ? e.result.gekkos : ''}">`)}${field('Resultat Gegner', `<input type="number" min="0" name="rt" value="${e.result ? e.result.gegner : ''}">`)}</div>`,
+      v => { const rg = v.rg, rt = v.rt; delete v.rg; delete v.rt; if (v.type === 'game' && rg !== '' && rt !== '') v.result = { gekkos: +rg, gegner: +rt };
+        if (isNew) { e = { id: Store.uid(), rsvp: {}, plan: [], videos: [] }; DB().events.push(e); } Object.assign(e, v); if (!v.result) delete e.result; },
       isNew ? null : () => { const d = DB(); d.events = d.events.filter(x => x.id !== e.id); delete d.games[e.id]; Store.save(); });
   }
 };
@@ -254,11 +258,12 @@ App.views.termine = {
    ===================================================================== */
 App.views.kader = {
   render() {
-    const groups = ['S', 'V', 'G'].map(pos => {
+    const groups = ['S', 'V', 'G', '?'].map(pos => {
       const ps = App.sortedPlayers().filter(p => p.pos === pos);
+      if (!ps.length && pos === '?') return '';
       return `<h3 class="grp">${App.POS[pos]} (${ps.length})</h3>` + ps.map(p => `
         <${App.isCoach() ? 'button' : 'div'} class="player ${p.id === App.meId() ? 'me' : ''}" ${App.isCoach() ? `data-act="edit" data-id="${p.id}"` : ''}>
-          <span class="num">${p.number}</span><span class="grow">${h(p.name)}</span><span class="sub">${p.pos === 'G' ? 'Fanghand ' : 'Schuss '}${p.shoots}</span>
+          <span class="num">${p.number}</span><span class="grow">${h(p.name)}</span><span class="sub">${App.offi(p) || (p.shoots ? (p.pos === 'G' ? 'Fanghand ' : 'Schuss ') + p.shoots : '')}</span>
         </${App.isCoach() ? 'button' : 'div'}>`).join('');
     }).join('');
     return `<div class="toolbar"><h2>Kader (${DB().players.length})</h2>${App.isCoach() ? '<button class="btn primary" data-act="new">+ Spieler</button>' : ''}</div>${groups}`;
@@ -269,10 +274,10 @@ App.views.kader = {
   edit(p) {
     const isNew = !p; p = p || { number: '', name: '', pos: 'S', shoots: 'L' };
     App.form(isNew ? 'Neuer Spieler' : 'Spieler bearbeiten', `
-      <div class="row gap">${field('Nr.', `<input type="number" name="number" min="0" max="99" required value="${p.number}">`)}${field('Name', `<input name="name" required value="${h(p.name)}">`)}</div>
+      <div class="row gap">${field('Nr.', `<input type="number" name="number" min="0" max="99" value="${p.number}">`)}${field('Name', `<input name="name" required value="${h(p.name)}">`)}</div>
       ${field('Position', `<select name="pos">${App.opts(Object.entries(App.POS), p.pos)}</select>`)}
-      ${field('Schusshand', `<select name="shoots">${App.opts([['L', 'Links'], ['R', 'Rechts']], p.shoots)}</select>`)}`,
-      v => { v.number = +v.number; if (isNew) { p = { id: Store.uid() }; DB().players.push(p); } Object.assign(p, v); },
+      ${field('Schusshand', `<select name="shoots">${App.opts([['', '–'], ['L', 'Links'], ['R', 'Rechts']], p.shoots)}</select>`)}`,
+      v => { v.number = v.number === '' ? '' : +v.number; if (isNew) { p = { id: Store.uid() }; DB().players.push(p); } Object.assign(p, v); },
       isNew ? null : () => { DB().players = DB().players.filter(x => x.id !== p.id); Store.save(); });
   }
 };
@@ -296,6 +301,12 @@ App.views.settings = {
       <label class="btn">Import (JSON)<input type="file" accept="application/json,.json" data-chg="import" hidden></label>
       <button class="btn danger" data-act="reset">Zurücksetzen (Demo-Daten)</button>
       <button class="btn danger" data-act="empty">Demo-Daten entfernen (leer starten)</button></div></div>
+    <div class="panel"><h3>Vereinsdaten</h3>
+      <p class="hint">Ersetzt Demo-Daten durch Kader 2026 (offizielle Verbandsstatistik), Gegner und die 25 Spiele 2026 mit Resultaten. Übungen bleiben.</p>
+      <button class="btn danger" data-act="club">Vereinsdaten laden (Gekkos Gerlafingen 2026)</button></div>
+    <div class="panel"><h3>Spielplan (iCal)</h3>
+      <p class="hint">Teamkalender herunterladen: <a href="https://inline-hockey.ch/games/exportiCal/t/2169" target="_blank" rel="noopener">inline-hockey.ch/games/exportiCal/t/2169</a>, dann die Datei hier importieren. Der Spielplan 2027 ist noch nicht veröffentlicht.</p>
+      <label class="btn">Spielplan importieren (.ics)<input type="file" accept=".ics,text/calendar" data-chg="icsimport" hidden></label></div>
     <div class="panel"><h3>KI-Analyse</h3>
       <p class="hint">Ereignisse aus der lokalen Video-Analyse (JSON oder CSV, Format siehe IMPORT-FORMAT.md) einem Spiel hinzufügen.</p>
       <label class="btn">KI-Analyse importieren<input type="file" accept=".json,.csv,application/json,text/csv" data-chg="kiimport" hidden></label></div>
@@ -311,6 +322,12 @@ App.views.settings = {
       if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Wirklich alles leeren?'; return; }
       Store.empty(); App.toast('Daten geleert'); App.render();
     }
+    else if (act === 'club') {
+      if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Wirklich? Demo-Daten werden ersetzt'; return; }
+      el.disabled = true;
+      Club.load().then(r => { App.toast(`${r.players} Spieler, ${r.games} Spiele geladen`); App.render(); })
+        .catch(e => { el.disabled = false; App.modal('Laden fehlgeschlagen', `<p>${h(e.message)}</p><button class="btn primary wide" data-act="close">OK</button>`); });
+    }
     else if (act.startsWith('sync-')) Sync.click(act, ds, el);
     else if (act === 'reset' && confirm('Alle Daten löschen und Demo-Daten laden?')) { Store.reset(); App.toast('Zurückgesetzt'); App.render(); }
   },
@@ -320,6 +337,7 @@ App.views.settings = {
     else if (name === 'role') { s.role = el.value; Store.save(); App.render(); }
     else if (name === 'halves' || name === 'halfMin') { s[name] = Math.max(1, +el.value || 1); Store.save(); App.toast('Gespeichert'); }
     else if (name === 'oppimport') { const f = el.files[0]; if (f) f.text().then(t => Opp.start(t)); el.value = ''; }
+    else if (name === 'icsimport') { const f = el.files[0]; if (f) f.text().then(t => Club.start(t)); el.value = ''; }
     else if (name === 'kiimport') { const f = el.files[0]; if (f) f.text().then(t => KI.start(t, f.name)); el.value = ''; }
     else if (name === 'import') {
       const f = el.files[0]; if (!f) return;

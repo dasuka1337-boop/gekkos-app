@@ -31,8 +31,8 @@ const Sync = (() => {
   const byId = (list, id) => list.find(x => x.id === id);
   const MAP = {
     players: {
-      collect: db => Object.fromEntries(db.players.map(p => [p.id, { id: p.id, name: p.name, number: p.number, pos: p.pos, shoots: p.shoots }])),
-      apply(db, r) { let p = byId(db.players, r.id); if (!p) db.players.push(p = { id: r.id }); Object.assign(p, { name: r.name, number: r.number, pos: r.pos, shoots: r.shoots }); },
+      collect: db => Object.fromEntries(db.players.map(p => [p.id, { id: p.id, name: p.name, number: (p.number === '' || p.number == null || isNaN(+p.number)) ? null : +p.number, pos: p.pos || null, shoots: p.shoots || null, extra: { official: p.official || null } }])),
+      apply(db, r) { let p = byId(db.players, r.id); if (!p) db.players.push(p = { id: r.id }); Object.assign(p, { name: r.name, number: r.number ?? '', pos: r.pos || '?', shoots: r.shoots || '' }); if (r.extra && r.extra.official) p.official = r.extra.official; },
       remove(db, r) { db.players = db.players.filter(p => p.id !== r.id); }
     },
     opponents: {
@@ -41,11 +41,12 @@ const Sync = (() => {
       remove(db, r) { db.opponents = (db.opponents || []).filter(o => o.id !== r.id); }
     },
     events: {
-      collect: db => Object.fromEntries(db.events.map(e => [e.id, { id: e.id, type: e.type, date: e.date, time: e.time, place: e.place || '', title: e.title || '', videos: e.videos || [], opponent_id: e.opponentId ?? null }])),
+      collect: db => Object.fromEntries(db.events.map(e => [e.id, { id: e.id, type: e.type, date: e.date, time: e.time, place: e.place || '', title: e.title || '', videos: e.videos || [], opponent_id: e.opponentId ?? null, extra: { result: e.result || null, note: e.note || '', icalUid: e.icalUid || null } }])),
       apply(db, r) {
         let e = byId(db.events, r.id); if (!e) db.events.push(e = { id: r.id, rsvp: {}, plan: [], videos: [] });
         Object.assign(e, { type: r.type, date: r.date, time: r.time, place: r.place, title: r.title, videos: r.videos || [] });
         if (r.opponent_id) e.opponentId = r.opponent_id; else delete e.opponentId;
+        const x = r.extra || {}; if (x.result) e.result = x.result; else delete e.result; e.note = x.note || ''; if (x.icalUid) e.icalUid = x.icalUid;
       },
       remove(db, r) { db.events = db.events.filter(e => e.id !== r.id); delete db.games[r.id]; }
     },

@@ -2,7 +2,7 @@
    Alle Views lesen/schreiben über Store.db und rufen danach Store.save(). */
 const Store = (() => {
   const KEY = 'gekkos.data';
-  const VERSION = 6;
+  const VERSION = 7;
   let db = null;
   const hooks = {};   // hooks.save: wird von sync.js nach jedem save() aufgerufen (Änderungserkennung)
 
@@ -121,6 +121,9 @@ const Store = (() => {
     d.opponentGames = Array.isArray(d.opponentGames) ? d.opponentGames : [];
     d.opponentEvents = Array.isArray(d.opponentEvents) ? d.opponentEvents : [];
     d.events.forEach(e => { if (e.opponent_id) { if (!e.opponentId) e.opponentId = e.opponent_id; delete e.opponent_id; } });
+    // v7: Vereinsdaten: player.official = {"2026": {gp,g,a,pts}}, event.result = {gekkos, gegner}, event.icalUid, event.note
+    d.players.forEach(p => { if (p.official && typeof p.official !== 'object') delete p.official; });
+    d.events.forEach(e => { if (e.result && (typeof e.result.gekkos !== 'number' || typeof e.result.gegner !== 'number')) delete e.result; });
     d.version = VERSION;
     return d;
   }

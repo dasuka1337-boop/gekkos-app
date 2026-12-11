@@ -54,6 +54,7 @@ create table if not exists public.players (
   team_id uuid not null references public.teams(id) on delete cascade,
   id text not null,
   name text not null default '', number int, pos text, shoots text,
+  extra jsonb not null default '{}'::jsonb,   -- z.B. offizielle Verbands-Stats
   client_updated_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   deleted boolean not null default false,
@@ -80,6 +81,7 @@ create table if not exists public.events (
   place text not null default '', title text not null default '',
   videos jsonb not null default '[]'::jsonb,
   opponent_id text,                       -- optional: Verweis auf opponents.id
+  extra jsonb not null default '{}'::jsonb,   -- Resultat, Notiz, iCal-UID
   client_updated_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   deleted boolean not null default false,

@@ -42,7 +42,23 @@ App.views.stats = {
   },
   fmt(k, v) { return ['shp', 'fop', 'svp'].includes(k) ? (v < 0 ? '–' : Math.round(v * 100) + '%') : k === 'pm' && v > 0 ? '+' + v : v; },
 
+  /* Offizielle Verbandsstatistik 2026 (player.official), sortierbar wie die übrigen Tabellen */
+  verband() {
+    const sort = App.state.sort && ['name', 'gp', 'g', 'a', 'pts'].includes(App.state.sort.k) ? App.state.sort : { k: 'pts', d: -1 };
+    const cols = this.COLS.slice(0, 4), rows = DB().players.filter(p => p.official && p.official['2026']).map(p => ({ p, v: p.official['2026'] }));
+    rows.sort((a, b) => sort.k === 'name' ? a.p.name.localeCompare(b.p.name) * sort.d : (a.v[sort.k] - b.v[sort.k]) * sort.d || a.p.name.localeCompare(b.p.name));
+    const th = (k, l, c) => `<th class="${c || ''} ${sort.k === k ? 'sorted' : ''}" data-act="sort" data-k="${k}" role="button">${l}${sort.k === k ? (sort.d < 0 ? ' ▼' : ' ▲') : ''}</th>`;
+    return `<div class="tablewrap"><table class="stats"><thead><tr>${th('name', 'Name', 'nm')}${cols.map(([k, l]) => th(k, l)).join('')}</tr></thead>
+      <tbody>${rows.map(r => `<tr><td class="nm">${h(r.p.name)}</td>${cols.map(([k]) => `<td class="${sort.k === k ? 'sorted' : ''}">${r.v[k]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      ${rows.length ? '' : '<p class="empty">Keine Verbandsdaten. Einstellungen: «Vereinsdaten laden».</p>'}
+      <p class="hint">Offizielle Statistik 2026 laut Verband (inline-hockey.ch). Sp = Spiele, T = Tore, A = Assists, P = Punkte.</p>`;
+  },
   render() {
+    const mode = App.state.statMode === 'verband' ? 'verband' : 'app';
+    const seg = `<div class="toolbar"><div class="seg"><button class="${mode === 'app' ? 'on' : ''}" data-act="smode" data-v="app">App-Stats</button><button class="${mode === 'verband' ? 'on' : ''}" data-act="smode" data-v="verband">Verband 2026</button></div></div>`;
+    return seg + (mode === 'verband' ? this.verband() : this.renderApp());
+  },
+  renderApp() {
     const st = App.state, which = st.statGame || 'all', sort = st.sort || { k: 'pts', d: -1 }, { P, T } = this.aggregate(which);
     const games = DB().events.filter(e => DB().games[e.id]?.log.length).sort((a, b) => b.date.localeCompare(a.date));
     const rowsOf = pos => DB().players.filter(p => pos === 'G' ? p.pos === 'G' : p.pos !== 'G')
@@ -73,6 +89,7 @@ App.views.stats = {
     return `<h3 class="grp">Ereignisse mit Video</h3><div class="log">${[...gs.log].map(l => App.views.live.logRow.call({ game: () => ev }, l, false)).join('')}</div>`;
   },
   click(act, ds) {
+    if (act === 'smode') { App.state.statMode = ds.v; return App.render(); }
     if (act === 'play') { const ev = DB().events.find(e => e.id === App.state.statGame); return App.playLog(ev, DB().games[ev.id].log.find(l => l.id === ds.id)); }
     if (act === 'xport') return KI.exportStart(DB().events.find(e => e.id === App.state.statGame));
     if (act === 'steam') { App.state.shotTeam = ds.v; return App.render(); }

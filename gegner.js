@@ -36,12 +36,17 @@ const Opp = {
       <p class="hint">Ersetzt die bestehende Gegner-Liste, Spiele und Ereignisse. Termine und eigene Daten bleiben unverändert.</p>
       <button class="btn primary wide" data-act="go">Importieren</button>`, (a, ds, el, close) => {
       if (a !== 'go') return;
-      const db = DB();
-      db.opponents = d.teams.map(t => Object.fromEntries(Object.entries(t).filter(([k, v]) => this.TEAM_KEYS.includes(k) && v != null)));
-      db.opponentGames = d.spiele; db.opponentEvents = d.events;
-      const n = this.match(db, db.opponents, d.spiele);
-      Store.save(); close(); App.toast(`${db.opponents.length} Gegner importiert, ${n} Termine zugeordnet`); App.render();
+      const n = this.apply(d); close(); App.toast(`${n} Gegner importiert, ${DB().events.filter(e => e.opponentId).length} Termine zugeordnet`); App.render();
     });
+  },
+  /* Übernimmt geparste Gegner-Daten (ersetzt Gegner, Spiele, Ereignisse) und ordnet Termine zu. Liefert Anzahl Gegner. */
+  apply(d) {
+    const db = DB();
+    db.opponents = d.teams.map(t => Object.fromEntries(Object.entries(t).filter(([k, v]) => this.TEAM_KEYS.includes(k) && v != null)));
+    db.opponentGames = d.spiele; db.opponentEvents = d.events;
+    this.match(db, db.opponents, d.spiele);
+    Store.save();
+    return db.opponents.length;
   },
   get: id => (DB().opponents || []).find(o => o.id === id),
   bilanz: o => { const b = o.bilanz || {}; return b.spiele ? `${b.siege || 0} S / ${b.niederlagen || 0} N · Tore ${b.toreGekkos ?? 0}:${b.toreGegner ?? 0}` : 'keine Bilanz'; },

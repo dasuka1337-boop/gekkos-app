@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Gekkos Test//DE
+BEGIN:VEVENT
+UID:test-2027-001@gekkos.test
+DTSTART:20270320T170000Z
+SUMMARY:Gekkos Gerlafingen - Bienne
+LOCATION:Sporthalle Gerlafingen\, Gerlafingen
+END:VEVENT
+BEGIN:VEVENT
+UID:test-2027-002@gekkos.test
+DTSTART;TZID=Europe/Zurich:20270403T190000
+SUMMARY:Laupersdorf - Gekkos Gerlafingen
+LOCATION:Mehrzweckhalle Laupersdorf
+END:VEVENT
+BEGIN:VEVENT
+UID:test-2027-003@gekkos.test
+DTSTART:20270417T150000
+SUMMARY:Gekkos Gerlafingen - Ajoie (Test mit langer Zeile, die
+  umgebrochen wird)
+LOCATION:Sporthalle Gerlafingen
+END:VEVENT
+END:VCALENDAR
