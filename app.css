@@ -1,7 +1,7 @@
 /* Gekkos Team: dunkles, sportliches Design, mobile-first */
 :root {
-  --bg: #0e1a12; --panel: #16261b; --panel2: #1d3324; --line: #2a4533; --text: #eef4ee; --muted: #9bb3a2;
-  --green: #2e7d32; --green2: #43a047; --lime: #c6ff00; --red: #e53935; --yellow: #fbc02d; --blue: #1e88e5;
+  --bg: #0b1020; --panel: #141b33; --panel2: #1b2445; --line: #2a3560; --text: #eef1fa; --muted: #9aa6c8;
+  --green: #1f3fbf; --green2: #ff7a00; --lime: #ffb74d; --ok: #43a047; --red: #e53935; --yellow: #fbc02d; --blue: #1e88e5;
   --tab: 64px; --top: 52px;
   --sat: env(safe-area-inset-top); --sab: env(safe-area-inset-bottom); --sal: env(safe-area-inset-left); --sar: env(safe-area-inset-right);
 }
@@ -60,7 +60,7 @@ select { margin-bottom: 10px; }
 .plan-hint { margin-bottom: 8px; }
 .atts { display: grid; gap: 4px; margin: 8px 0 12px; }
 .att { display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; border: 0; border-left: 4px solid var(--line); background: var(--panel2); padding: 10px 12px; border-radius: 8px; min-height: 44px; font-size: .9rem; }
-.att.yes { border-left-color: var(--green2); } .att.no { border-left-color: var(--red); } .att.me { outline: 2px solid var(--lime); }
+.att.yes { border-left-color: var(--ok); } .att.no { border-left-color: var(--red); } .att.me { outline: 2px solid var(--lime); }
 
 /* Kader */
 .player { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; min-height: 56px; padding: 8px 12px; margin-bottom: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
@@ -78,7 +78,7 @@ select { margin-bottom: 10px; }
 .evgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
 .ev { min-height: 72px; border: 0; border-radius: 14px; font-size: 1.1rem; font-weight: 800; color: #fff; padding: 8px; box-shadow: 0 3px 0 #0006; }
 .ev:active { transform: translateY(2px); box-shadow: none; }
-.ev.g, .tag.g { background: var(--green2); } .ev.r, .tag.r { background: var(--red); } .ev.b, .tag.b { background: var(--blue); } .ev.n, .tag.n { background: #546e7a; } .ev.y, .tag.y { background: var(--yellow); color: #222; }
+.ev.g, .tag.g { background: var(--ok); } .ev.r, .tag.r { background: var(--red); } .ev.b, .tag.b { background: var(--blue); } .ev.n, .tag.n { background: #546e7a; } .ev.y, .tag.y { background: var(--yellow); color: #222; }
 .logrow { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: none; min-height: 48px; padding: 6px 4px; }
 .logrow .t { font-variant-numeric: tabular-nums; color: var(--muted); min-width: 64px; }
 .tag { padding: 3px 10px; border-radius: 8px; font-size: .85rem; font-weight: 700; color: #fff; }
@@ -128,3 +128,4 @@ table.stats { border-collapse: collapse; width: 100%; font-size: .9rem; font-var
 .panel h4 { margin: 14px 0 6px; }
 .bar { display: inline-block; width: 90px; height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; vertical-align: middle; }
 .bar i { display: block; height: 100%; background: var(--lime); }
+.topbar .logo { height: 34px; width: auto; }
