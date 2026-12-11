@@ -125,7 +125,8 @@ function boot() {
   if (!DB().settings.role || (DB().settings.role !== 'coach' && !App.player(DB().settings.role))) DB().settings.role = 'coach';
   App.render();
   Sync.init();
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(console.warn);
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') { navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(console.warn);
+    let reloaded = !navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!reloaded) { reloaded = true; location.reload(); } }); }
 }
 
 /* =====================================================================
