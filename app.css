@@ -130,55 +130,142 @@ table.stats { border-collapse: collapse; width: 100%; font-size: .9rem; font-var
 .bar i { display: block; height: 100%; background: var(--lime); }
 .topbar .logo { height: 34px; width: auto; }
 
-/* Querformat (Handy seitlich gehalten): kompakte Leiste, Navigation links, Live zweispaltig */
-@media (orientation: landscape) and (max-height: 500px) {
+/* ===== Layout-Varianten =====
+   A: Handy quer (max-height 500px): kompakte Leiste, Navigation links, Live zweispaltig
+   B: Tablet quer / gross (ab 900px Breite): Navigation links (breiter), Inhalt max. 1200px, Live zweispaltig
+   C: Tablet hoch (700 bis 899px): untere Leiste (grösser), Listen zweispaltig, Live einspaltig
+   Gemeinsame Struktur steht in den kombinierten Blöcken, Grössen in den Einzelblöcken. */
+
+/* A + B: Struktur (Rail links, zentrierte Modals, zweispaltige Listen, Live-Raster) */
+@media (orientation: landscape) and (max-height: 500px), (min-width: 900px) and (min-height: 501px) {
   :root { --top: 40px; --rail: 72px; }
   .topbar { padding-top: 0; height: var(--top); }
-  .topbar h1 { font-size: 1.1rem; } .topbar .logo { height: 26px; } .who { font-size: .75rem; padding: 2px 8px; }
-  .icon-btn { min-height: 36px; }
-  main { inset: var(--top) 0 0 calc(var(--rail) + var(--sal)); max-width: none; margin: 0; padding: 6px calc(12px + var(--sar)) 6px 12px; }
+  main { inset: var(--top) 0 0 calc(var(--rail) + var(--sal)); max-width: none; margin: 0; }
   .tabbar { inset: var(--top) auto 0 0; width: calc(var(--rail) + var(--sal)); height: auto; flex-direction: column; padding: 0 0 var(--sab) var(--sal); border-top: 0; border-right: 1px solid var(--line); }
-  .tabbar button { flex: 1; min-height: 0; font-size: .62rem; gap: 0; }
-  .tabbar i { font-size: 1.2rem; }
+  .tabbar button { flex: 1; min-height: 0; gap: 0; }
   #toast { bottom: 16px; }
-  .btn { min-height: 40px; padding: 4px 12px; } .seg button { min-height: 36px; }
-  .toolbar { margin-bottom: 8px; } .grp { margin: 10px 0 6px; } .panel { margin-bottom: 8px; padding: 8px 10px; }
-
-  /* Modals und Sheets: zentriert, scrollbar */
   .modal { align-items: center; padding: var(--sat) var(--sar) var(--sab) var(--sal); }
-  .sheet { max-width: 640px; max-height: 100vh; max-height: 100dvh; border-radius: 14px; margin: 0; }
-  .sheet-body { padding: 10px 14px 12px; overscroll-behavior: contain; }
-  .numgrid { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; } .num-btn { min-height: 52px; }
+  .sheet { margin: 0; max-height: 100vh; max-height: 100dvh; }
+  .sheet-body { overscroll-behavior: contain; }
   .evgrid { grid-template-columns: 1fr 1fr; }
-
-  /* Listen zweispaltig */
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; align-items: start; }
-  .cols .grp { grid-column: 1 / -1; margin: 8px 0 4px; }
-  .tiles { grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); }
+  .cols .grp { grid-column: 1 / -1; }
   .tablewrap { width: 100%; }
-  .stats th, .stats td { padding: 6px 8px; }
 
   /* Live: links Rink bzw. Ereignis-Buttons, rechts Uhr/Linie/Log */
   main:has(.live-wrap) { overflow: hidden; }
-  .live-wrap { display: grid; --rc: clamp(260px, 40vw, 340px); grid-template-columns: minmax(0, 1fr) var(--rc); grid-template-rows: auto auto auto auto auto minmax(90px, 1fr); column-gap: 12px; height: 100%; position: relative; }
+  .live-wrap { display: grid; grid-template-columns: minmax(0, 1fr) var(--rc); grid-template-rows: auto auto auto auto auto minmax(90px, 1fr); height: 100%; position: relative; }
   .live-wrap > * { grid-column: 2; }
-  .live-wrap > .modeseg { grid-row: 1; margin-bottom: 6px; min-height: 32px; flex: none; } .live-wrap .empty { padding: 8px 0; } .live-wrap > .lhead { grid-row: 2; }
-  .live-wrap > .line { grid-row: 3; } .live-wrap > .lrow { grid-row: 4; margin-bottom: 4px; }
-  .live-wrap > .grp { grid-row: 5; margin: 2px 0; font-size: .75rem; } .live-wrap > .log { grid-row: 6; overflow-y: auto; min-height: 0; }
-  .live-wrap > .lm { grid-column: 1; position: absolute; inset: 0 auto 0 0; width: calc(100% - var(--rc) - 12px); }
-  .lhead { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: center; }
-  .lhead select { grid-column: 1 / -1; min-height: 32px; margin-bottom: 2px; padding: 2px 10px; font-size: 15px; }
-  .lhead .score { margin: 0; gap: 6px; white-space: nowrap; justify-content: flex-start; } .lhead .score b { font-size: 1.5rem; line-height: 1.1; }
-  .lhead .score span { font-size: .7rem; }
-  .lhead .clock-wrap { justify-self: end; } .lhead .clock { font-size: 1.9rem; margin: 0; } .lhead .half { font-size: .65rem; line-height: 1.1; }
-  .lhead .row { grid-column: 1 / -1; margin-top: 4px; } .lhead .btn { min-height: 34px; padding: 2px 10px; } .lhead.panel { padding: 6px 10px; }
-  .line { padding: 2px 10px; gap: 12px; } .line small { font-size: .7rem; } .line .chips { margin-top: 0; } .live-wrap > .modeseg button { min-height: 30px; } .line .edit { font-size: 1.1rem; } .line .chip { font-size: .85rem; } .line .chip { padding: 2px 6px; min-width: 30px; }
-  .evgrid.lm { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 0; }
-  .ev { min-height: 0; font-size: 1rem; padding: 4px; }
+  .live-wrap > .modeseg { grid-row: 1; flex: none; } .live-wrap > .lhead { grid-row: 2; }
+  .live-wrap > .line { grid-row: 3; } .live-wrap > .lrow { grid-row: 4; }
+  .live-wrap > .grp { grid-row: 5; } .live-wrap > .log { grid-row: 6; overflow-y: auto; min-height: 0; }
+  .live-wrap > .lm { grid-column: 1; position: absolute; inset: 0 auto 0 0; width: calc(100% - var(--rc) - var(--cg)); }
+  .evgrid.lm { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5, minmax(0, 1fr)); margin: 0; }
+  .ev { min-height: 0; }
   .lm:not(.evgrid) { display: flex; flex-direction: column; }
-  .lm > .panel { flex: 1; min-height: 0; display: flex; flex-direction: column; margin-bottom: 6px; }
+  .lm > .panel { display: flex; flex-direction: column; }
+  .lm > .row { flex: none; }
+}
+
+/* A + C + B: Kopfbereich der Live-Ansicht (Spiel, Stand, Uhr, Buttons) als Raster */
+@media (orientation: landscape) and (max-height: 500px), (min-width: 700px) and (min-height: 501px) {
+  .lhead { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: center; }
+  .lhead select { grid-column: 1 / -1; } .lhead > * { min-width: 0; }
+  .lhead .score { margin: 0; gap: 6px; white-space: nowrap; justify-content: flex-start; }
+  .lhead .clock-wrap { justify-self: end; } .lhead .clock { margin: 0; }
+  .lhead .row { grid-column: 1 / -1; }
+}
+
+/* A: Handy quer, kompakt */
+@media (orientation: landscape) and (max-height: 500px) {
+  .topbar h1 { font-size: 1.1rem; } .topbar .logo { height: 26px; } .who { font-size: .75rem; padding: 2px 8px; }
+  .icon-btn { min-height: 36px; }
+  main { padding: 6px calc(12px + var(--sar)) 6px 12px; }
+  .tabbar button { font-size: .62rem; }
+  .tabbar i { font-size: 1.2rem; }
+  .btn { min-height: 40px; padding: 4px 12px; } .seg button { min-height: 36px; }
+  .toolbar { margin-bottom: 8px; } .grp { margin: 10px 0 6px; } .panel { margin-bottom: 8px; padding: 8px 10px; }
+  .sheet { max-width: 640px; border-radius: 14px; }
+  .sheet-body { padding: 10px 14px 12px; }
+  .numgrid { grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; } .num-btn { min-height: 52px; }
+  .cols .grp { margin: 8px 0 4px; }
+  .tiles { grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); }
+  .stats th, .stats td { padding: 6px 8px; }
+
+  .live-wrap { --rc: clamp(260px, 40vw, 340px); --cg: 12px; column-gap: var(--cg); }
+  .live-wrap > .modeseg { margin-bottom: 6px; min-height: 32px; } .live-wrap .empty { padding: 8px 0; }
+  .live-wrap > .lrow { margin-bottom: 4px; }
+  .live-wrap > .grp { margin: 2px 0; font-size: .75rem; }
+  .lhead select { min-height: 32px; margin-bottom: 2px; padding: 2px 10px; font-size: 15px; }
+  .lhead .score b { font-size: 1.5rem; line-height: 1.1; }
+  .lhead .score span { font-size: .7rem; }
+  .lhead .clock { font-size: 1.9rem; } .lhead .half { font-size: .65rem; line-height: 1.1; }
+  .lhead .row { margin-top: 4px; } .lhead .btn { min-height: 34px; padding: 2px 10px; } .lhead.panel { padding: 6px 10px; }
+  .line { padding: 2px 10px; gap: 12px; } .line small { font-size: .7rem; } .line .chips { margin-top: 0; } .live-wrap > .modeseg button { min-height: 30px; } .line .edit { font-size: 1.1rem; } .line .chip { font-size: .85rem; } .line .chip { padding: 2px 6px; min-width: 30px; }
+  .evgrid.lm { gap: 8px; }
+  .ev { font-size: 1rem; padding: 4px; }
+  .lm > .panel { flex: 1; min-height: 0; margin-bottom: 6px; }
   .lm > .panel > .row { flex: none; align-items: center; } .lm > .panel .hint:last-child { display: none; }
   .lm .rink { flex: 1; min-height: 0; width: 100%; height: 100%; margin: 6px 0 0; }
-  .lm > .row { flex: none; }
   .logrow { min-height: 40px; }
+}
+
+/* B + C: Tablet, gemeinsame Grössen */
+@media (min-width: 700px) and (min-height: 501px) {
+  :root { --top: 56px; }
+  .topbar { padding-top: var(--sat); height: calc(var(--top) + var(--sat)); }
+  .topbar h1 { font-size: 1.5rem; } .topbar .logo { height: 40px; } .who { font-size: .95rem; }
+  .sheet { max-width: 720px; max-height: 88vh; max-height: 88dvh; margin-bottom: 0; }
+  .sheet-body { padding: 18px 20px calc(18px + var(--sab)); }
+  .numgrid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 10px; } .num-btn { min-height: 76px; }
+  .tiles { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 10px; } .tile { padding: 12px 4px; } .tile b { font-size: 1.5rem; } .tile span { font-size: .78rem; }
+  .stats { font-size: 1rem; } .stats th, .stats td { padding: 12px 10px; } .stats th { font-size: .85rem; }
+  .rink { max-width: 100%; margin-left: auto; margin-right: auto; }
+  .logrow { min-height: 52px; }
+  .lhead select { margin-bottom: 8px; }
+  .lhead .score b { font-size: 2.6rem; } .lhead .clock { font-size: 3.6rem; }
+  .gd { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 20px; align-items: start; }
+  .gd-b { position: sticky; top: 0; }
+}
+
+/* B: Tablet quer / gross */
+@media (min-width: 900px) and (min-height: 501px) {
+  :root { --rail: 104px; }
+  main { inset: calc(var(--top) + var(--sat)) 0 0 calc(var(--rail) + var(--sal)); padding: 16px max(24px, calc((100vw - var(--rail) - 1200px) / 2)) 24px; }
+  .tabbar { inset: calc(var(--top) + var(--sat)) auto 0 0; padding-top: 8px; }
+  .tabbar button { flex: 0 0 auto; min-height: 92px; font-size: .8rem; gap: 4px; }
+  .tabbar i { font-size: 1.7rem; }
+  .cols { gap: 0 16px; }
+  .sheet { max-height: 90dvh; border-radius: 18px; }
+  .toolbar { margin-bottom: 14px; }
+  .rink { max-height: 56vh; }
+
+  .live-wrap { --rc: clamp(380px, 34vw, 440px); --cg: 20px; column-gap: var(--cg); }
+  .live-wrap > .modeseg { margin-bottom: 10px; }
+  .lhead.panel { padding: 12px 14px; } .lhead .score b { font-size: clamp(1.8rem, 2.2vw, 2.2rem); } .lhead .clock { font-size: clamp(2.4rem, 3vw, 3rem); } .lhead .score { gap: 6px; } .lhead .score span { font-size: .8rem; } .lhead .half { white-space: nowrap; font-size: .75rem; }
+  .lhead .row { margin-top: 8px; }
+  .line { padding: 8px 14px; }
+  .live-wrap > .lrow { margin-bottom: 4px; }
+  .live-wrap > .grp { margin: 6px 0; }
+  .evgrid.lm { gap: 14px; }
+  .ev { font-size: 1.35rem; border-radius: 18px; }
+  .lm > .panel { flex: none; padding: 14px; }
+  .lm .rink { flex: none; width: 100%; height: auto; max-height: calc(100dvh - var(--top) - var(--sat) - 250px); margin: 10px auto; }
+  .lm > .row { margin-top: 4px; }
+}
+@media (min-width: 1200px) and (min-height: 501px) { .cols { grid-template-columns: repeat(3, 1fr); } }
+
+/* C: Tablet hoch */
+@media (min-width: 700px) and (max-width: 899px) and (min-height: 501px) {
+  :root { --tab: 80px; }
+  main { max-width: 860px; padding: 16px 20px 28px; }
+  .tabbar button { font-size: .85rem; gap: 4px; }
+  .tabbar i { font-size: 1.8rem; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; align-items: start; }
+  .cols .grp { grid-column: 1 / -1; }
+  .tablewrap { width: 100%; }
+  .ev { min-height: 84px; font-size: 1.2rem; }
+  .gd, .gd-b { display: block; position: static; }
+  .rink { max-height: 46vh; }
+  .lm .rink { max-height: none; }
 }

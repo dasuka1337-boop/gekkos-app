@@ -80,7 +80,7 @@ App.views.gegner = {
     const dots = shots.map(e => ({ x: 1 - e.x, y: 1 - e.y, team: 'away', goal: e.type === 'goal', title: `${e.player != null && e.player !== '' ? '#' + e.player + ' ' : ''}${Opp.TYPE_LABEL[e.type] || e.type}` }));
     const cnt = {}; evs.forEach(e => { cnt[e.type] = (cnt[e.type] || 0) + 1; });
     return `<div class="toolbar"><button class="btn" data-act="list">← Gegner</button><h2>${h(o.name)}</h2></div>
-      <div class="panel">${row('Bilanz', Opp.bilanz(o))}${row('Liga', o.liga)}${row('Saison 2026', o.saison2026)}${row('Ort', o.ort)}${row('Halle', o.halle)}${row('Kürzel', o.kurz)}
+      <div class="gd"><div class="gd-a"><div class="panel">${row('Bilanz', Opp.bilanz(o))}${row('Liga', o.liga)}${row('Saison 2026', o.saison2026)}${row('Ort', o.ort)}${row('Halle', o.halle)}${row('Kürzel', o.kurz)}
         ${o.website ? `<div class="kirow"><span>Website</span>${link(o.website)}</div>` : ''}${o.teamUrl ? `<div class="kirow"><span>Teamseite</span>${link(o.teamUrl, 'inline-hockey.ch')}</div>` : ''}
         ${o.notiz ? `<p class="hint">${h(o.notiz)}</p>` : ''}</div>
       <h3 class="grp">Scouting${sc && sc['Stand (Datum)'] ? ' (Stand ' + h(sc['Stand (Datum)']) + ')' : ''}</h3><div class="panel">${scHtml}</div>
@@ -90,9 +90,9 @@ App.views.gegner = {
       ${games.map(g => `<div class="kirow"><span>${App.fmtDate(g.date)}${g.date.slice(0, 4) !== String(new Date().getFullYear()) ? ' ' + h(g.date.slice(0, 4)) : ''} · ${h(g.phase || '')} · ${g.heim ? 'heim' : 'auswärts'}</span><b>${g.toreGekkos ?? '?'}:${g.toreGegner ?? '?'}${g.videoUrl ? ' ' + link(g.videoUrl, '▶') : ''}</b></div>`).join('') || '<p class="hint">Keine Spiele.</p>'}
       <h3 class="grp">Videos (${vids.length})</h3>
       ${vids.map(v => `<div class="kirow"><span>${h([v.datum, v.typ, v.inhalt].filter(Boolean).join(' · '))}</span>${link(v.url, 'Öffnen')}</div>`).join('') || '<p class="hint">Keine Videos.</p>'}
-      <h3 class="grp">Schusskarte Gegner (${shots.length})</h3>
+      </div><div class="gd-b"><h3 class="grp">Schusskarte Gegner (${shots.length})</h3>
       ${shots.length ? `${App.rink.svg(dots)}<p class="hint">Schüsse des Gegners aufs linke Tor (unser Tor). Gefüllt = Tor.</p>` : '<p class="hint">Keine Schüsse mit Position erfasst.</p>'}
-      ${Object.keys(cnt).length ? `<div class="panel">${Object.entries(cnt).map(([k, n]) => `<div class="kirow"><span>${h(Opp.TYPE_LABEL[k] || k)}</span><b>${n}</b></div>`).join('')}</div>` : ''}`;
+      ${Object.keys(cnt).length ? `<div class="panel">${Object.entries(cnt).map(([k, n]) => `<div class="kirow"><span>${h(Opp.TYPE_LABEL[k] || k)}</span><b>${n}</b></div>`).join('')}</div>` : ''}</div></div>`;
   },
   click(act, ds) {
     if (act === 'back') App.go(App.state.oppBack || 'termine');
